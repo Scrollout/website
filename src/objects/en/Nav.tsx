@@ -15,7 +15,7 @@ import Logo from './../../images/customLogo.png';
 import Box from '@material-ui/core/Box';
 import useScrollTrigger from '@material-ui/core/useScrollTrigger';
 import Slide from '@material-ui/core/Slide';
-import { Palette } from '@material-ui/icons';
+
 
 const customStyles = makeStyles((theme: Theme) => ({
   root: {
