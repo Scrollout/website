@@ -111,7 +111,7 @@ function TabPanel(props: TabPanelProps) {
 
 
 
-export default function ScrollableTabsButtonForce() {
+export default function Navigation() {
 
 
   const [value, setValue] = React.useState(0);
