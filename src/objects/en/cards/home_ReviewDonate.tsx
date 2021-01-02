@@ -2,7 +2,7 @@ import { makeStyles, createStyles, Theme } from '@material-ui/core/styles';
 import Grid from '@material-ui/core/Grid';
 import Typography from '@material-ui/core/Typography';
 import ButtonBase from '@material-ui/core/ButtonBase';
-import complex from './../../../images/complex.jpg';
+import vbspam from './../../../images/vbspam.jpg';
 
 const useStyles = makeStyles((theme: Theme) =>
   createStyles({
@@ -38,8 +38,8 @@ export default function Reviews() {
 
         {/* Grid IMAGE */}
         <Grid item>
-          <ButtonBase className={classes.image}>
-            <img className={classes.img} alt="complex" src={complex} />
+          <ButtonBase className={classes.image} href="https://www.virusbulletin.com/testing/results/recent/vbspam-email-security/scrollout-f1" target="_blank" >
+            <img className={classes.img} alt="complex" src={vbspam} />
           </ButtonBase>
         </Grid>
 
@@ -52,7 +52,7 @@ export default function Reviews() {
             {/* Grid Container TEXT */}
             <Grid item xs>
               <Typography gutterBottom variant="subtitle1">
-                Standard license
+                Comparative tests
                 </Typography>
               <Typography variant="body2" gutterBottom>
                 Full resolution 1920x1080 • JPEG
