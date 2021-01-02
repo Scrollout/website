@@ -10,13 +10,14 @@ import Typography from '@material-ui/core/Typography';
 import { red } from '@material-ui/core/colors';
 
 import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
+import { Block } from '@material-ui/icons';
 
 const useStyles = makeStyles((theme: Theme) =>
   createStyles({
     root: {
       marginTop: 25,
       marginLeft: 25,
-      maxWidth: 345,
+      width: 345,
     },
     media: {
       height: 0,
@@ -107,7 +108,7 @@ export default function RecipeReviewCard() {
           </Typography>
         </CardContent>
       </Collapse>
-      
+
     </Card>
   );
 }

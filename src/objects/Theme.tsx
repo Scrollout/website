@@ -77,9 +77,6 @@ export const themeLight = createMuiTheme({
             textTransform: 'none',
         },
     },
-    zIndex: {
-        appBar: 0
-    }
 });
 
 export const themeDark = createMuiTheme({
