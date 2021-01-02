@@ -120,10 +120,6 @@ export default function Navigation() {
     setValue(newValue);
   };
 
-  React.useEffect(() => {
-    document.title = `Scrollout - Free email gateway`;
-  });
-
 
   const [customTheme, changeTheme] = React.useState(true);
   const activeTheme = createMuiTheme(customTheme ? themeDark : themeLight);
