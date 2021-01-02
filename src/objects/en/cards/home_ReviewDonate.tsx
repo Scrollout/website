@@ -2,6 +2,7 @@ import { makeStyles, createStyles, Theme } from '@material-ui/core/styles';
 import Grid from '@material-ui/core/Grid';
 import Typography from '@material-ui/core/Typography';
 import ButtonBase from '@material-ui/core/ButtonBase';
+import Link from '@material-ui/core/Link';
 import vbspam from './../../../images/vbspam.jpg';
 
 const useStyles = makeStyles((theme: Theme) =>
@@ -55,24 +56,21 @@ export default function Reviews() {
                 Comparative tests
                 </Typography>
               <Typography variant="body2" gutterBottom>
-                Full resolution 1920x1080 • JPEG
-                </Typography>
-              <Typography variant="body2" color="textSecondary">
-                ID: 1030114
+                Last ten VBSpam tests for  Scrollout
                 </Typography>
             </Grid>
 
             {/* Grid BUTTON */}
             <Grid item>
               <Typography variant="body2" style={{ cursor: 'pointer' }}>
-                Remove
-                </Typography>
+                <Link href="https://www.virusbulletin.com/testing/results/recent/vbspam-email-security/scrollout-f1" target="_blank">See More</Link>
+              </Typography>
             </Grid>
           </Grid>
 
           {/* Grid PRICE */}
           <Grid item>
-            <Typography variant="subtitle1">$19.00</Typography>
+            <Typography variant="subtitle1"></Typography>
           </Grid>
 
         </Grid>
