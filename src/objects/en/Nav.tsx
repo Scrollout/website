@@ -10,7 +10,6 @@ import Tabs from '@material-ui/core/Tabs';
 import Tab from '@material-ui/core/Tab';
 import Container from '@material-ui/core/Container';
 import HomeGrid from './home';
-import RecipeReviewCard from './screenshots';
 import Logo from './../../images/customLogo.png';
 import Box from '@material-ui/core/Box';
 import useScrollTrigger from '@material-ui/core/useScrollTrigger';
@@ -154,7 +153,6 @@ export default function ScrollableTabsButtonForce() {
           aria-label="scrollable force tabs"
         >
           <Tab className={classes.myMuiTab} label="Email Gateway" />
-          <Tab className={classes.myMuiTab} label="Screenshots" />
           <Tab className={classes.myMuiTab} label="Download" />
           <Tab className={classes.myMuiTab} label="Deploy" />
           <Tab className={classes.myMuiTab} label="Safe Senders" />
@@ -168,24 +166,21 @@ export default function ScrollableTabsButtonForce() {
         <HomeGrid />
       </TabPanel>
       <TabPanel value={value} index={1}>
-        <RecipeReviewCard />
-      </TabPanel>
-      <TabPanel value={value} index={2}>
         Download
       </TabPanel>
-      <TabPanel value={value} index={3}>
+      <TabPanel value={value} index={2}>
         Deploy
       </TabPanel>
-      <TabPanel value={value} index={4}>
+      <TabPanel value={value} index={3}>
         Safe Senders
       </TabPanel>
-      <TabPanel value={value} index={5}>
+      <TabPanel value={value} index={4}>
         Reputation
       </TabPanel>
-      <TabPanel value={value} index={6}>
+      <TabPanel value={value} index={5}>
         Pyzor
       </TabPanel>
-      <TabPanel value={value} index={7}>
+      <TabPanel value={value} index={6}>
         Support
       </TabPanel>
 

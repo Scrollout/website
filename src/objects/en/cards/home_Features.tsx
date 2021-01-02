@@ -41,7 +41,7 @@ export default function MostFeatures() {
 
             <Typography component={'p'} variant="body2" color="textSecondary">
 
-            <br />• TLS 1.2 with SHA2 and ECC (for SMTP & HTTPS)
+                <br />• TLS 1.2 with SHA2 and ECC (for SMTP & HTTPS)
             <br />• Host-to-host IPSec transport encryption with pre-shared key
             <br />• Free and commercial Anti-Virus for inbound and outbound emails
             <br />• Different Quarantine per domain
