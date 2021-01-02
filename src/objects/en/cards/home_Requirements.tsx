@@ -81,7 +81,7 @@ export default function Requirements() {
         <div className={classes.root}>
 
             <Typography variant="h5" component="h2">
-                Requirements
+                System requirements
             </Typography>
 
             <Typography variant="body2" color="textSecondary">
