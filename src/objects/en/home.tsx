@@ -23,7 +23,7 @@ const useStyles = makeStyles((theme: Theme) =>
   }),
 );
 
-export default function HomeGrid(): JSX.Element {
+export default function EmailGateway(): JSX.Element {
   const classes = useStyles();
 
 

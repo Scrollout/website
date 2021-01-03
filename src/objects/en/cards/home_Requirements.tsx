@@ -8,6 +8,7 @@ import TableContainer from '@material-ui/core/TableContainer';
 import TableHead from '@material-ui/core/TableHead';
 import TableRow from '@material-ui/core/TableRow';
 import Link from '@material-ui/core/Link';
+import TableRows from './home_Requirements.json';
 
 
 const StyledTableCell = withStyles((theme: Theme) =>
@@ -34,18 +35,6 @@ const StyledTableRow = withStyles((theme: Theme) =>
     }),
 )(TableRow);
 
-function createData(name: string, min: string, max: string) {
-    return { name, min, max };
-}
-
-const rows = [
-    createData('Memory', '1 GB', '2 GB'),
-    createData('Storage', '15 GB', '30 GB'),
-    createData('CPU', '1 x Core', '2 x Cores'),
-    createData('Network', '	1 network adapter with 1 IPv4 address', '='),
-    createData('Internet connection', 'mandatory during installation', '='),
-    createData('Platforms', 'Hyper-V, VMware, VirtualBox, KVM, XEN or bare-metal', '='),
-];
 
 const useStyles = makeStyles((theme: Theme) =>
     createStyles({
@@ -99,11 +88,11 @@ export default function Requirements() {
                     </TableHead>
 
                     <TableBody>
-                        {rows.map((row) => (
-                            <StyledTableRow key={row.name}>
+                        {TableRows.map((row, id) => (
+                            <StyledTableRow key={id}>
                                 <StyledTableCell component="th" scope="row">{row.name}</StyledTableCell>
                                 <StyledTableCell align="right">{row.min}</StyledTableCell>
-                                <StyledTableCell align="right">{row.max}</StyledTableCell>
+                                <StyledTableCell align="right">{row.optimum}</StyledTableCell>
                             </StyledTableRow>
                         ))}
                     </TableBody>

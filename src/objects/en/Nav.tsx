@@ -9,12 +9,12 @@ import AppBar from '@material-ui/core/AppBar';
 import Tabs from '@material-ui/core/Tabs';
 import Tab from '@material-ui/core/Tab';
 import Container from '@material-ui/core/Container';
-import HomeGrid from './home';
+import EmailGateway from './home';
 import Logo from './../../images/customLogo.png';
 import Box from '@material-ui/core/Box';
 import useScrollTrigger from '@material-ui/core/useScrollTrigger';
 import Slide from '@material-ui/core/Slide';
-
+import NavItems from './Nav.json';
 
 const customStyles = makeStyles((theme: Theme) => ({
   root: {
@@ -120,6 +120,10 @@ export default function Navigation() {
     setValue(newValue);
   };
 
+  React.useEffect(() => {
+    document.title = `Scrollout - Free email gateway`;
+  });
+
 
   const [customTheme, changeTheme] = React.useState(true);
   const activeTheme = createMuiTheme(customTheme ? themeDark : themeLight);
@@ -148,34 +152,36 @@ export default function Navigation() {
           textColor="primary"
           aria-label="scrollable force tabs"
         >
-          <Tab className={classes.myMuiTab} label="Email Gateway" />
-          <Tab className={classes.myMuiTab} label="Download" />
-          <Tab className={classes.myMuiTab} label="Deploy" />
-          <Tab className={classes.myMuiTab} label="Safe Senders" />
-          <Tab className={classes.myMuiTab} label="Reputation" />
-          <Tab className={classes.myMuiTab} label="Pyzor" />
-          <Tab className={classes.myMuiTab} label="Support" />
+          {NavItems.map((item, id) => (
+            <Tab key={id} className={classes.myMuiTab} label={item.tab} title={item.tab} />
+          ))}
         </Tabs>
       </AppBar>
 
       <TabPanel value={value} index={0}>
-        <HomeGrid />
+        < EmailGateway />
       </TabPanel>
+
       <TabPanel value={value} index={1}>
         Download
       </TabPanel>
+
       <TabPanel value={value} index={2}>
         Deploy
       </TabPanel>
+
       <TabPanel value={value} index={3}>
         Safe Senders
       </TabPanel>
+
       <TabPanel value={value} index={4}>
         Reputation
       </TabPanel>
+
       <TabPanel value={value} index={5}>
         Pyzor
       </TabPanel>
+
       <TabPanel value={value} index={6}>
         Support
       </TabPanel>
