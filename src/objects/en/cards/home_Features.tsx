@@ -40,9 +40,8 @@ export default function MostFeatures() {
             </Typography>
 
             <Typography variant="body2" color="textSecondary">
-                <br />
                 {Features.map((row, id) => (
-                    <span key={id}>• {row.detail}<br /></span>
+                    <span key={id}><br />• {row.detail}</span>
                 ))}
             </Typography>
 
