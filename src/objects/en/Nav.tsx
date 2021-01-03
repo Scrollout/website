@@ -22,8 +22,6 @@ const customStyles = makeStyles((theme: Theme) => ({
     width: '100%',
   },
 
-
-
   myMuiTab: {
     minWidth: 0,
     fontSize: 16,
@@ -39,6 +37,7 @@ const customStyles = makeStyles((theme: Theme) => ({
       margin: 0
     },
   },
+
   logo: {
     '&:focus': { outline: 'none' },
     border: 'none',
@@ -79,13 +78,11 @@ const HideOnScroll = ({ children }: Props) => {
   )
 }
 
-
 interface TabPanelProps {
   children?: React.ReactNode;
   index: any;
   value: any;
 }
-
 
 function TabPanel(props: TabPanelProps) {
   const { children, value, index, ...other } = props;
@@ -110,25 +107,13 @@ function TabPanel(props: TabPanelProps) {
 }
 
 
-
 export default function Navigation() {
-
-
   const [value, setValue] = React.useState(0);
-
   const handleChange = (event: React.ChangeEvent<{}>, newValue: number) => {
     setValue(newValue);
   };
-
-  React.useEffect(() => {
-    document.title = `Scrollout - Free email gateway`;
-  });
-
-
   const [customTheme, changeTheme] = React.useState(true);
   const activeTheme = createMuiTheme(customTheme ? themeDark : themeLight);
-
-
   const classes = customStyles();
 
   return (
