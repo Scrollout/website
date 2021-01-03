@@ -88,8 +88,8 @@ export default function Requirements() {
                     </TableHead>
 
                     <TableBody>
-                        {TableRows.map((row) => (
-                            <StyledTableRow key={row.name}>
+                        {TableRows.map((row, id) => (
+                            <StyledTableRow key={id}>
                                 <StyledTableCell component="th" scope="row">{row.name}</StyledTableCell>
                                 <StyledTableCell align="right">{row.min}</StyledTableCell>
                                 <StyledTableCell align="right">{row.optimum}</StyledTableCell>
