@@ -1,0 +1,32 @@
+[
+    {
+        "name": "Memory",
+        "min": "1 GB",
+        "optimum": "2 GB"
+    },
+    {
+        "name": "Storage",
+        "min": "15 GB",
+        "optimum": "30 GB"
+    },
+    {
+        "name": "CPU",
+        "min": "1 x Core",
+        "optimum": "2 x Cores"
+    },
+    {
+        "name": "Network",
+        "min": "1 network adapter with 1 IPv4 address",
+        "optimum": "="
+    },
+    {
+        "name": "Internet connection",
+        "min": "mandatory during installation",
+        "optimum": "="
+    },
+    {
+        "name": "Platforms",
+        "min": "Hyper-V, VMware, VirtualBox, KVM, XEN or bare-metal",
+        "optimum": "="
+    }
+]
