@@ -16,8 +16,7 @@ const useStyles = makeStyles((theme: Theme) =>
       maxWidth: 500,
     },
     image: {
-      width: 128,
-      height: 128,
+      width: '75%',
     },
     img: {
       margin: 'auto',
@@ -51,7 +50,7 @@ export default function Reviews() {
           <Grid item xs container direction="column" spacing={2}>
 
             {/* Grid Container TEXT */}
-            <Grid item xs>
+            <Grid item>
               <Typography gutterBottom variant="subtitle1">
                 Comparative tests
                 </Typography>
