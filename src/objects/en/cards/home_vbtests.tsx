@@ -27,14 +27,14 @@ const useStyles = makeStyles((theme: Theme) =>
   }),
 );
 
-export default function Reviews() {
+export default function VBTests() {
   const classes = useStyles();
 
   return (
     <div className={classes.root}>
 
       {/* Grid Container MAIN */}
-      <Grid container spacing={2}>
+      <Grid container spacing={0}>
 
         {/* Grid IMAGE */}
         <Grid item>
@@ -47,14 +47,14 @@ export default function Reviews() {
         <Grid item xs={12} sm container>
 
           {/* Grid Container TEXT */}
-          <Grid item xs container direction="column" spacing={2}>
+          <Grid item xs container direction="column" spacing={1}>
 
             {/* Grid Container TEXT */}
             <Grid item>
               <Typography gutterBottom variant="subtitle1">
                 Comparative tests
                 </Typography>
-              <Typography variant="body2" gutterBottom>
+              <Typography variant="body2" >
                 Last ten VBSpam tests for  Scrollout
                 </Typography>
             </Grid>

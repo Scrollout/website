@@ -4,7 +4,8 @@ import Grid from '@material-ui/core/Grid';
 import ItsValue from './cards/home_ItsValue';
 import MostFeatures from './cards/home_Features';
 import Requirements from './cards/home_Requirements';
-import Reviews from './cards/home_ReviewDonate';
+import VBTests from './cards/home_vbtests';
+import Donate from './cards/home_donate';
 
 const useStyles = makeStyles((theme: Theme) =>
   createStyles({
@@ -57,7 +58,12 @@ export default function EmailGateway(): JSX.Element {
             </Grid>
             <Grid item>
               <Paper className={classes.paper}>
-                <Reviews />
+                <Donate />
+              </Paper>
+            </Grid>
+            <Grid item>
+              <Paper className={classes.paper}>
+                <VBTests />
               </Paper>
             </Grid>
           </Grid>
