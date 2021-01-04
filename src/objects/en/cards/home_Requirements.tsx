@@ -1,4 +1,3 @@
-import React from 'react';
 import { makeStyles, fade, Theme, createStyles, withStyles } from '@material-ui/core/styles';
 import Typography from '@material-ui/core/Typography';
 import Table from '@material-ui/core/Table';
