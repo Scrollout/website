@@ -57,6 +57,7 @@ const Transition = React.forwardRef(function Transition(
 export default function MostFeatures() {
     const classes = useStyles();
     const [open, setOpen] = React.useState(false);
+    const [elevation, setElevation] = React.useState(3);
 
     const handleClickOpen = () => {
         setOpen(true);
@@ -74,7 +75,7 @@ export default function MostFeatures() {
                 {/* Grid image */}
                 <Grid item md>
 
-                    <Paper>
+                    <Paper elevation={elevation} onMouseOver={() => setElevation(10)} onMouseLeave={() => setElevation(3)}>
                         <Button onClick={handleClickOpen}>
                             <img className={classes.image} alt="UI Update" src={UIupdate} />
                         </Button>
