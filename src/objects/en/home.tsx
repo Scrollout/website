@@ -4,8 +4,8 @@ import Grid from '@material-ui/core/Grid';
 import ItsValue from './cards/home_ItsValue';
 import MostFeatures from './cards/home_Features';
 import Requirements from './cards/home_Requirements';
-import VBTests from './cards/home_vbtests';
-import Donate from './cards/home_donate';
+import VBTests from './cards/home_VBtests';
+import Donate from './cards/home_Donate';
 
 const useStyles = makeStyles((theme: Theme) =>
   createStyles({
