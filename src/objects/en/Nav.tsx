@@ -108,11 +108,19 @@ function TabPanel(props: TabPanelProps) {
 
 
 export default function Navigation() {
-  const [value, setValue] = React.useState(0);
+  const [value, setValue] = React.useState(JSON.parse(localStorage.getItem('TabID') || '0'));
   const handleChange = (event: React.ChangeEvent<{}>, newValue: number) => {
     setValue(newValue);
+    localStorage.setItem('TabID', JSON.stringify(newValue));
   };
-  const [customTheme, changeTheme] = React.useState(true);
+
+  const [customTheme, changeTheme] = React.useState(JSON.parse(localStorage.getItem('themeDark') || 'true'));
+
+  const setTheme = () => {
+    changeTheme(!customTheme);
+    localStorage.setItem('themeDark', JSON.stringify(!customTheme));
+  }
+
   const activeTheme = createMuiTheme(customTheme ? themeDark : themeLight);
   const classes = customStyles();
 
@@ -122,7 +130,7 @@ export default function Navigation() {
 
       <HideOnScroll>
         <Box position="relative" bgcolor="background.paper" zIndex="tooltip" color='text.disabled'>
-          <button style={{ cursor: 'pointer' }} className={classes.logo}><img src={Logo} alt="Scrollout" className={classes.image} onClick={() => changeTheme(!customTheme)} /></button>
+          <button style={{ cursor: 'pointer' }} className={classes.logo}><img src={Logo} alt="Scrollout" className={classes.image} onClick={() => setTheme()} /></button>
         </Box>
       </HideOnScroll>
 
