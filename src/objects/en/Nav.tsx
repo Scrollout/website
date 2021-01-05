@@ -124,7 +124,6 @@ export default function Navigation() {
         <Box position="relative" bgcolor="background.paper" zIndex="tooltip" color='text.disabled'>
           <button style={{ cursor: 'pointer' }} className={classes.logo}><img src={Logo} alt="Scrollout" className={classes.image} onClick={() => changeTheme(!customTheme)} /></button>
         </Box>
-
       </HideOnScroll>
 
       <AppBar position="sticky" color="inherit" title="Menu">

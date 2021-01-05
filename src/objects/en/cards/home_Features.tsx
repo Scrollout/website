@@ -13,6 +13,8 @@ import AppBar from '@material-ui/core/AppBar';
 import Toolbar from '@material-ui/core/Toolbar';
 import IconButton from '@material-ui/core/IconButton';
 import CloseIcon from '@material-ui/icons/Close';
+import Paper from '@material-ui/core/Paper';
+
 
 const useStyles = makeStyles((theme: Theme) =>
     createStyles({
@@ -72,9 +74,11 @@ export default function MostFeatures() {
                 {/* Grid image */}
                 <Grid item md>
 
-                    <Button onClick={handleClickOpen}>
-                        <img className={classes.image} alt="UI Update" src={UIupdate} />
-                    </Button>
+                    <Paper>
+                        <Button onClick={handleClickOpen}>
+                            <img className={classes.image} alt="UI Update" src={UIupdate} />
+                        </Button>
+                    </Paper>
                     <Dialog fullScreen open={open} onClose={handleClose} TransitionComponent={Transition}>
                         <AppBar color="inherit" className={classes.appBar}>
                             <Toolbar>
