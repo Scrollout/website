@@ -1,5 +1,10 @@
 [
     {
+        "name": "Platforms",
+        "min": "Hyper-V, VMware, VirtualBox, KVM, XEN or bare-metal",
+        "optimum": "-"
+    },
+    {
         "name": "Memory",
         "min": "1 GB",
         "optimum": "2 GB"
@@ -17,16 +22,21 @@
     {
         "name": "Network",
         "min": "1 network adapter with 1 IPv4 address",
-        "optimum": "="
+        "optimum": "-"
     },
     {
         "name": "Internet connection",
         "min": "mandatory during installation",
-        "optimum": "="
+        "optimum": "-"
     },
     {
-        "name": "Platforms",
-        "min": "Hyper-V, VMware, VirtualBox, KVM, XEN or bare-metal",
-        "optimum": "="
+        "name": "UDP ports",
+        "min": "53, 123, 4500, 6277, 24441",
+        "optimum": "-"
+    },
+    {
+        "name": "TCP ports",
+        "min": "25, 80, 443, 2703",
+        "optimum": "-"
     }
 ]

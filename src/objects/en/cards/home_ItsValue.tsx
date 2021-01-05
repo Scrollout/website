@@ -51,11 +51,11 @@ export default function ItsValue(): JSX.Element {
                 Its value is simplicity
             </Typography>
 
-            <Typography gutterBottom variant="body1" color="textSecondary" className={classes.subTitle}>
+            <Typography gutterBottom variant="subtitle1" color="textSecondary" className={classes.subTitle}>
                 Built to meet common practical requirements, makes it ready within 30 minutes
             </Typography>
 
-            <Typography gutterBottom variant="body2" color="textSecondary">
+            <Typography gutterBottom variant="subtitle1" color="textSecondary">
                 <span className={classes.largeText}>Designed for Linux & Windows administrators</span> without advanced email security experience. Its goal is to be as simple as possible.
             </Typography>
 

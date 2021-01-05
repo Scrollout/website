@@ -49,9 +49,9 @@ export default function Donate() {
             {/* Grid Donate */}
             <Grid item>
               <Typography variant="subtitle1">
-                • DONATE to keep this project free
+                • Donate to keep this project free
               </Typography>
-              <Typography variant="body2" >
+              <Typography variant="body1" >
                 PayPal: <Link href="https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=TSGC9M53JPVCQ" target="_blank">USD</Link> or <Link href="https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=H392JXKWPSNGY" target="_blank">EUR</Link>
               </Typography>
             </Grid>
@@ -61,7 +61,7 @@ export default function Donate() {
               <Typography variant="subtitle1">
                 • Are you using Scrollout F1?
                 </Typography>
-              <Typography variant="body2" >
+              <Typography variant="body1" >
                 Please provide a <Link href="http://sourceforge.net/projects/scrollout/reviews/" target="_blank">review here.</Link>
               </Typography>
             </Grid>

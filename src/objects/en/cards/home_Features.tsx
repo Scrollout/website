@@ -105,7 +105,7 @@ export default function MostFeatures() {
                     <Typography variant="h5" component="h2">
                         Features
                             </Typography>
-                    <Typography variant="body1" color="textSecondary">
+                    <Typography variant="subtitle1" color="textSecondary">
                         Most features are automated
                             </Typography>
 

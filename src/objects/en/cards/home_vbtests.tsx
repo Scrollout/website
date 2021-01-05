@@ -51,17 +51,17 @@ export default function VBTests() {
 
             {/* Grid Container TEXT */}
             <Grid item>
-              <Typography gutterBottom variant="subtitle1">
+              <Typography gutterBottom variant="h5">
                 Comparative tests
                 </Typography>
-              <Typography variant="body2" >
+              <Typography variant="subtitle1" >
                 Last ten VBSpam tests for  Scrollout
                 </Typography>
             </Grid>
 
             {/* Grid BUTTON */}
             <Grid item>
-              <Typography variant="body2" style={{ cursor: 'pointer' }}>
+              <Typography variant="body1" style={{ cursor: 'pointer' }}>
                 <Link href="https://www.virusbulletin.com/testing/results/recent/vbspam-email-security/scrollout-f1" target="_blank">See More</Link>
               </Typography>
             </Grid>

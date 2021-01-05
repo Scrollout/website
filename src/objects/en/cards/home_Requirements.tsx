@@ -6,7 +6,6 @@ import TableCell from '@material-ui/core/TableCell';
 import TableContainer from '@material-ui/core/TableContainer';
 import TableHead from '@material-ui/core/TableHead';
 import TableRow from '@material-ui/core/TableRow';
-import Link from '@material-ui/core/Link';
 import TableRows from './home_Requirements.json';
 
 
@@ -72,7 +71,7 @@ export default function Requirements() {
                 System requirements
             </Typography>
 
-            <Typography variant="body2" color="textSecondary">
+            <Typography variant="subtitle1" color="textSecondary">
                 Note: OpenVZ not supported
             </Typography>
 
@@ -97,27 +96,6 @@ export default function Requirements() {
                     </TableBody>
                 </Table>
             </TableContainer>
-
-            <Typography variant="h5" component="h2">
-                <br />
-                Available as 64bit only
-            </Typography>
-
-            <Typography gutterBottom variant="body2" color="textSecondary">
-                <br />• <Link href="https://sourceforge.net/projects/scrollout/files/latest/download" target="_blank">ISO image</Link> (Internet connection required during installation)
-                <br />• Install from scratch (Internet connection required during installation).
-            </Typography>
-
-            <Typography variant="h5" component="h2">
-                <br />
-                Ports
-            </Typography>
-
-            <Typography variant="body2" color="textSecondary">
-                <br />• UDP ports: 53 123 4500 6277 24441
-                <br />• TCP ports: 25 80 443 2703
-            </Typography>
-
         </div>
 
     );

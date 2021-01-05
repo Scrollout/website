@@ -6,6 +6,7 @@ import MostFeatures from './cards/home_Features';
 import Requirements from './cards/home_Requirements';
 import VBTests from './cards/home_VBtests';
 import Donate from './cards/home_Donate';
+import Download from './cards/home_Download';
 
 const useStyles = makeStyles((theme: Theme) =>
   createStyles({
@@ -54,6 +55,11 @@ export default function EmailGateway(): JSX.Element {
             <Grid item>
               <Paper className={classes.paper}>
                 <Requirements />
+              </Paper>
+            </Grid>
+            <Grid item>
+              <Paper className={classes.paper}>
+                <Download />
               </Paper>
             </Grid>
             <Grid item>
