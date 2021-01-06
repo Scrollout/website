@@ -17,7 +17,7 @@ const useStyles = makeStyles((theme: Theme) =>
 
 
 
-export default function LoadVideo({ URL, caption }: any) {
+export default function LoadVideo(props: any) {
     const classes = useStyles();
     const [elevation, setElevation] = React.useState(3);
     const elevationUp = () => {
@@ -31,12 +31,12 @@ export default function LoadVideo({ URL, caption }: any) {
 
             <Paper className={classes.image} elevation={elevation} onMouseOver={elevationUp} onMouseLeave={elevationDown}>
                 <ReactPlayer
-                    url={URL}
+                    url={props.url}
                     width='100%'
                 />
             </Paper>
             <Typography gutterBottom variant="caption" color="textSecondary">
-                {caption}
+                {props.caption}
             </Typography>
         </div >
     )

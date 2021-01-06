@@ -112,7 +112,7 @@ export default function Install(): JSX.Element {
                 {/* Grid image */}
                 <Grid item md xs={12}>
                     <LoadVideo
-                        URL="https://youtu.be/5wwpg4zkjFQ"
+                        url="https://youtu.be/5wwpg4zkjFQ"
                         caption="Video tutorial for installation"
                     />
                 </Grid>

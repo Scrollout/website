@@ -39,15 +39,12 @@ const useStyles = makeStyles((theme: Theme) =>
     }),
 );
 
-const Transition = React.forwardRef(function Transition(
-    props: TransitionProps & { children?: React.ReactElement },
-    ref: React.Ref<unknown>,
-) {
+const Transition = React.forwardRef(function Transition(props: TransitionProps & { children?: React.ReactElement }, ref: React.Ref<unknown>,) {
     return <Slide direction="up" ref={ref} {...props} />;
 });
 
 
-export default function LoadImage({ ImageName, ImageTitle, caption }: any) {
+export default function LoadImage(props: any) {
     const classes = useStyles();
     const [open, setOpen] = React.useState(false);
     const [elevation, setElevation] = React.useState(3);
@@ -67,19 +64,19 @@ export default function LoadImage({ ImageName, ImageTitle, caption }: any) {
         <div className={classes.root}>
             <Paper style={{ width: 500 }} elevation={elevation} onMouseOver={elevationUp} onMouseLeave={elevationDown}>
                 <Button onClick={handleClickOpen}>
-                    <img className={classes.image} alt={ImageTitle} src={ImageName} />
+                    <img className={classes.image} alt={props.ImageTitle} src={props.ImageName} />
                 </Button>
             </Paper>
 
             <Typography gutterBottom variant="caption" color="textSecondary">
-                {caption}
+                {props.caption}
             </Typography>
 
             <Dialog fullScreen open={open} onClose={handleClose} TransitionComponent={Transition}>
                 <AppBar color="inherit" className={classes.appBar}>
                     <Toolbar>
                         <Typography variant="h6" className={classes.titleBar}>
-                            {ImageTitle}
+                            {props.ImageTitle}
                         </Typography>
                         <IconButton edge="start" color="inherit" onClick={handleClose} aria-label="close">
                             <CloseIcon />
@@ -88,7 +85,7 @@ export default function LoadImage({ ImageName, ImageTitle, caption }: any) {
                 </AppBar>
 
                 <Button autoFocus color="inherit" onClick={handleClose}>
-                    <img className={classes.image} alt={ImageTitle} src={ImageName} />
+                    <img className={classes.image} alt={props.ImageTitle} src={props.ImageName} />
                 </Button>
             </Dialog>
         </div >

@@ -119,7 +119,7 @@ export default function Configure(): JSX.Element {
                 {/* Grid image */}
                 <Grid item md xs={12}>
                     <LoadVideo
-                        URL="https://youtu.be/Yjea3jEmDvA"
+                        url="https://youtu.be/Yjea3jEmDvA"
                         caption="Video tutorial for configuration"
                     />
 
