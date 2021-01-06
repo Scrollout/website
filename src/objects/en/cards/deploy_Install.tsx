@@ -2,7 +2,7 @@ import { makeStyles, Theme, createStyles } from '@material-ui/core/styles';
 import Typography from '@material-ui/core/Typography';
 import Link from '@material-ui/core/Link';
 import Grid from '@material-ui/core/Grid';
-import InstallVideo from './../../../images/InstallVideo';
+import LoadVideo from './../../../images/LoadVideos';
 
 const useStyles = makeStyles((theme: Theme) =>
     createStyles({
@@ -111,12 +111,10 @@ export default function Install(): JSX.Element {
 
                 {/* Grid image */}
                 <Grid item md xs={12}>
-                    <InstallVideo />
-                    <Typography gutterBottom variant="caption" color="textSecondary">
-                        Video tutorial
-                    </Typography>
-
-
+                    <LoadVideo
+                        URL="https://youtu.be/5wwpg4zkjFQ"
+                        caption="Video tutorial for installation"
+                    />
                 </Grid>
 
 

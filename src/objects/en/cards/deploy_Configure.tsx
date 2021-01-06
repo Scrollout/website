@@ -1,7 +1,7 @@
 import { makeStyles, Theme, createStyles } from '@material-ui/core/styles';
 import Typography from '@material-ui/core/Typography';
 import Grid from '@material-ui/core/Grid';
-import ConfigureVideo from './../../../images/ConfigureVideo';
+import LoadVideo from './../../../images/LoadVideos';
 import LoadImage from './../../../images/LoadImages';
 import Connection from './../../../images/connection.jpg';
 
@@ -66,6 +66,7 @@ export default function Configure(): JSX.Element {
                     <LoadImage
                         ImageName={Connection}
                         ImageTitle="Connection"
+                        caption="Connection panel"
                     />
 
 
@@ -117,10 +118,11 @@ export default function Configure(): JSX.Element {
 
                 {/* Grid image */}
                 <Grid item md xs={12}>
-                    <ConfigureVideo />
-                    <Typography gutterBottom variant="caption" color="textSecondary">
-                        Video tutorial
-                    </Typography>
+                    <LoadVideo
+                        URL="https://youtu.be/Yjea3jEmDvA"
+                        caption="Video tutorial for configuration"
+                    />
+
 
 
                 </Grid>

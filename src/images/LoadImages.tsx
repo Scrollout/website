@@ -47,7 +47,7 @@ const Transition = React.forwardRef(function Transition(
 });
 
 
-export default function LoadImage({ ImageName, ImageTitle }: any) {
+export default function LoadImage({ ImageName, ImageTitle, caption }: any) {
     const classes = useStyles();
     const [open, setOpen] = React.useState(false);
     const [elevation, setElevation] = React.useState(3);
@@ -70,6 +70,11 @@ export default function LoadImage({ ImageName, ImageTitle }: any) {
                     <img className={classes.image} alt={ImageTitle} src={ImageName} />
                 </Button>
             </Paper>
+
+            <Typography gutterBottom variant="caption" color="textSecondary">
+                {caption}
+            </Typography>
+
             <Dialog fullScreen open={open} onClose={handleClose} TransitionComponent={Transition}>
                 <AppBar color="inherit" className={classes.appBar}>
                     <Toolbar>

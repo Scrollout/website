@@ -2,6 +2,7 @@ import React from 'react';
 import { makeStyles, Theme, createStyles } from '@material-ui/core/styles';
 import Paper from '@material-ui/core/Paper';
 import ReactPlayer from "react-player"
+import Typography from '@material-ui/core/Typography';
 
 const useStyles = makeStyles((theme: Theme) =>
     createStyles({
@@ -16,7 +17,7 @@ const useStyles = makeStyles((theme: Theme) =>
 
 
 
-export default function ConfigureVideo() {
+export default function LoadVideo({ URL, caption }: any) {
     const classes = useStyles();
     const [elevation, setElevation] = React.useState(3);
     const elevationUp = () => {
@@ -30,10 +31,13 @@ export default function ConfigureVideo() {
 
             <Paper className={classes.image} elevation={elevation} onMouseOver={elevationUp} onMouseLeave={elevationDown}>
                 <ReactPlayer
-                    url="https://www.youtube.com/embed/Yjea3jEmDvA"
+                    url={URL}
                     width='100%'
                 />
             </Paper>
+            <Typography gutterBottom variant="caption" color="textSecondary">
+                {caption}
+            </Typography>
         </div >
     )
 }

@@ -51,6 +51,7 @@ export default function MostFeatures() {
                     <LoadImage
                         ImageName={UIupdate}
                         ImageTitle="UI Update"
+                        caption="Secure panel"
                     />
                 </Grid>
 
