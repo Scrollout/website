@@ -2,50 +2,17 @@ import React from 'react';
 import { makeStyles, Theme, createStyles } from '@material-ui/core/styles';
 import Typography from '@material-ui/core/Typography';
 import Grid from '@material-ui/core/Grid';
-import Paper from '@material-ui/core/Paper';
-
-import ReactPlayer from "react-player"
-import Connection from './../../../images/connection.jpg';
-
-import Button from '@material-ui/core/Button';
-import Dialog from '@material-ui/core/Dialog';
-import AppBar from '@material-ui/core/AppBar';
-import Toolbar from '@material-ui/core/Toolbar';
-import IconButton from '@material-ui/core/IconButton';
-import CloseIcon from '@material-ui/icons/Close';
-import Slide from '@material-ui/core/Slide';
-import { TransitionProps } from '@material-ui/core/transitions';
+import ConnectionImg from './../../../images/Connection';
+import ConfigureVideo from './../../../images/ConfigureVideo';
 
 const useStyles = makeStyles((theme: Theme) =>
     createStyles({
         root: {
         },
-        media: {
-            height: 0,
-            paddingTop: '56.25%', // 16:9
-        },
-        expand: {
-            transform: 'rotate(deg)',
-            marginLeft: 'auto',
-            transition: theme.transitions.create('transform', {
-                duration: theme.transitions.duration.shortest,
-            }),
-        },
-        expandOpen: {
-            transform: 'rotate(0deg)',
-        },
         title: {
             color: theme.palette.primary.main,
             textAlign: 'center',
             fontSize: '2rem',
-            fontWeight: 'lighter'
-        },
-        subTitle: {
-            textAlign: 'center',
-        },
-        largeText: {
-            fontSize: '1.5rem',
-            color: theme.palette.text.secondary,
             fontWeight: 'lighter'
         },
         indent: {
@@ -56,41 +23,15 @@ const useStyles = makeStyles((theme: Theme) =>
             padding: 10
 
         },
-        appBar: {
-            position: 'relative',
-        },
-        titleBar: {
-            marginLeft: theme.spacing(2),
-            flex: 1,
-        },
     }),
 );
 
-const Transition = React.forwardRef(function Transition(
-    props: TransitionProps & { children?: React.ReactElement },
-    ref: React.Ref<unknown>,
-) {
-    return <Slide direction="up" ref={ref} {...props} />;
-});
+
+
+
 
 export default function Configure(): JSX.Element {
     const classes = useStyles();
-    const [elevation, setElevation] = React.useState(3);
-
-    const [open, setOpen] = React.useState(false);
-
-    const handleClickOpen = () => {
-        setOpen(true);
-    };
-    const handleClose = () => {
-        setOpen(false);
-    };
-    const elevationUp = () => {
-        setElevation(10)
-    };
-    const elevationDown = () => {
-        setElevation(3)
-    }
 
     return (
         <div className={classes.root}>
@@ -124,28 +65,7 @@ export default function Configure(): JSX.Element {
                         Set the network connection: IP address, subnet mask, gateway and DNS.
                     </Typography>
 
-                    <Paper style={{ width: 500 }} elevation={elevation} onMouseOver={elevationUp} onMouseLeave={elevationDown}>
-                        <Button onClick={handleClickOpen}>
-                            <img className={classes.image} alt="UI Update" src={Connection} />
-                        </Button>
-                    </Paper>
-                    <Dialog fullScreen open={open} onClose={handleClose} TransitionComponent={Transition}>
-                        <AppBar color="inherit" className={classes.appBar}>
-                            <Toolbar>
-                                <Typography variant="h6" className={classes.titleBar}>
-                                    Connection
-                                </Typography>
-                                <IconButton edge="start" color="inherit" onClick={handleClose} aria-label="close">
-                                    <CloseIcon />
-                                </IconButton>
-                            </Toolbar>
-                        </AppBar>
-
-                        <Button autoFocus color="inherit" onClick={handleClose}>
-                            <img className={classes.image} alt="UI Update" src={Connection} />
-                        </Button>
-                    </Dialog>
-
+                    <ConnectionImg />
 
 
                     <Typography variant="h6" color="textSecondary">
@@ -196,12 +116,7 @@ export default function Configure(): JSX.Element {
 
                 {/* Grid image */}
                 <Grid item md xs={12}>
-                    <Paper className={classes.image} elevation={elevation} onMouseOver={elevationUp} onMouseLeave={elevationDown}>
-                        <ReactPlayer
-                            url="https://www.youtube.com/embed/Yjea3jEmDvA"
-                            width='100%'
-                        />
-                    </Paper>
+                    <ConfigureVideo />
                     <Typography gutterBottom variant="caption" color="textSecondary">
                         Video tutorial
                     </Typography>

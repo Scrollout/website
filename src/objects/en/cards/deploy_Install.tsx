@@ -4,26 +4,13 @@ import Typography from '@material-ui/core/Typography';
 import Link from '@material-ui/core/Link';
 import Grid from '@material-ui/core/Grid';
 import Paper from '@material-ui/core/Paper';
+import InstallVideo from './../../../images/InstallVideo';
 
 import ReactPlayer from "react-player"
 
 const useStyles = makeStyles((theme: Theme) =>
     createStyles({
         root: {
-        },
-        media: {
-            height: 0,
-            paddingTop: '56.25%', // 16:9
-        },
-        expand: {
-            transform: 'rotate(deg)',
-            marginLeft: 'auto',
-            transition: theme.transitions.create('transform', {
-                duration: theme.transitions.duration.shortest,
-            }),
-        },
-        expandOpen: {
-            transform: 'rotate(0deg)',
         },
         title: {
             color: theme.palette.primary.main,
@@ -34,25 +21,14 @@ const useStyles = makeStyles((theme: Theme) =>
         subTitle: {
             textAlign: 'center',
         },
-        largeText: {
-            fontSize: '1.5rem',
-            color: theme.palette.text.secondary,
-            fontWeight: 'lighter'
-        },
         indent: {
             paddingLeft: '1.25rem'
-        },
-        image: {
-            maxWidth: '100%',
-            padding: 10
-
         },
     }),
 );
 
 export default function Install(): JSX.Element {
     const classes = useStyles();
-    const [elevation, setElevation] = React.useState(3);
 
     return (
         <div className={classes.root}>
@@ -139,12 +115,7 @@ export default function Install(): JSX.Element {
 
                 {/* Grid image */}
                 <Grid item md xs={12}>
-                    <Paper className={classes.image} elevation={elevation} onMouseOver={() => setElevation(10)} onMouseLeave={() => setElevation(3)}>
-                        <ReactPlayer
-                            url="https://www.youtube.com/embed/5wwpg4zkjFQ"
-                            width='100%'
-                        />
-                    </Paper>
+                    <InstallVideo />
                     <Typography gutterBottom variant="caption" color="textSecondary">
                         Video tutorial
                     </Typography>
