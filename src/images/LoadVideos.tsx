@@ -15,8 +15,6 @@ const useStyles = makeStyles((theme: Theme) =>
     }),
 );
 
-
-
 export default function LoadVideo(props: any) {
     const classes = useStyles();
     const [elevation, setElevation] = React.useState(3);
