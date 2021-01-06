@@ -1,9 +1,9 @@
-import React from 'react';
 import { makeStyles, Theme, createStyles } from '@material-ui/core/styles';
 import Typography from '@material-ui/core/Typography';
 import Grid from '@material-ui/core/Grid';
-import ConnectionImg from './../../../images/Connection';
 import ConfigureVideo from './../../../images/ConfigureVideo';
+import LoadImage from './../../../images/LoadImages';
+import Connection from './../../../images/connection.jpg';
 
 const useStyles = makeStyles((theme: Theme) =>
     createStyles({
@@ -25,8 +25,6 @@ const useStyles = makeStyles((theme: Theme) =>
         },
     }),
 );
-
-
 
 
 
@@ -65,7 +63,10 @@ export default function Configure(): JSX.Element {
                         Set the network connection: IP address, subnet mask, gateway and DNS.
                     </Typography>
 
-                    <ConnectionImg />
+                    <LoadImage
+                        ImageName={Connection}
+                        ImageTitle="Connection"
+                    />
 
 
                     <Typography variant="h6" color="textSecondary">

@@ -20,7 +20,7 @@ export default function InstallVideo() {
     const classes = useStyles();
     const [elevation, setElevation] = React.useState(3);
     const elevationUp = () => {
-        setElevation(7)
+        setElevation(10)
     };
     const elevationDown = () => {
         setElevation(3)

@@ -1,6 +1,5 @@
 import React from 'react';
 import { makeStyles, Theme, createStyles } from '@material-ui/core/styles';
-import Connection from './connection.jpg';
 import Typography from '@material-ui/core/Typography';
 import Button from '@material-ui/core/Button';
 import Dialog from '@material-ui/core/Dialog';
@@ -11,6 +10,7 @@ import CloseIcon from '@material-ui/icons/Close';
 import Slide from '@material-ui/core/Slide';
 import { TransitionProps } from '@material-ui/core/transitions';
 import Paper from '@material-ui/core/Paper';
+
 
 const useStyles = makeStyles((theme: Theme) =>
     createStyles({
@@ -47,12 +47,12 @@ const Transition = React.forwardRef(function Transition(
 });
 
 
-export default function ConnectionImg() {
+export default function LoadImage({ ImageName, ImageTitle }: any) {
     const classes = useStyles();
     const [open, setOpen] = React.useState(false);
     const [elevation, setElevation] = React.useState(3);
     const elevationUp = () => {
-        setElevation(7)
+        setElevation(10)
     };
     const elevationDown = () => {
         setElevation(3)
@@ -67,15 +67,15 @@ export default function ConnectionImg() {
         <div className={classes.root}>
             <Paper style={{ width: 500 }} elevation={elevation} onMouseOver={elevationUp} onMouseLeave={elevationDown}>
                 <Button onClick={handleClickOpen}>
-                    <img className={classes.image} alt="UI Update" src={Connection} />
+                    <img className={classes.image} alt={ImageTitle} src={ImageName} />
                 </Button>
             </Paper>
             <Dialog fullScreen open={open} onClose={handleClose} TransitionComponent={Transition}>
                 <AppBar color="inherit" className={classes.appBar}>
                     <Toolbar>
                         <Typography variant="h6" className={classes.titleBar}>
-                            Connection
-        </Typography>
+                            {ImageTitle}
+                        </Typography>
                         <IconButton edge="start" color="inherit" onClick={handleClose} aria-label="close">
                             <CloseIcon />
                         </IconButton>
@@ -83,7 +83,7 @@ export default function ConnectionImg() {
                 </AppBar>
 
                 <Button autoFocus color="inherit" onClick={handleClose}>
-                    <img className={classes.image} alt="UI Update" src={Connection} />
+                    <img className={classes.image} alt={ImageTitle} src={ImageName} />
                 </Button>
             </Dialog>
         </div >
