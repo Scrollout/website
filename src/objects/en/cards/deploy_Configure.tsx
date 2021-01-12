@@ -62,13 +62,13 @@ export default function Configure(): JSX.Element {
                     <Typography className={classes.indent} gutterBottom variant="body1" color="textSecondary">
                         Set the network connection: IP address, subnet mask, gateway and DNS.
                     </Typography>
-
-                    <LoadImage
-                        ImageName={Connection}
-                        ImageTitle="Connection"
-                        caption="Connection panel"
-                    />
-
+                    <Grid item md={6} xs={12}>
+                        <LoadImage
+                            ImageName={Connection}
+                            ImageTitle="Connection"
+                            caption="Connection panel"
+                        />
+                    </Grid>
 
                     <Typography variant="h6" color="textSecondary">
                         2. Install Debian
@@ -116,7 +116,7 @@ export default function Configure(): JSX.Element {
                 </Grid>
 
 
-                {/* Grid image */}
+                {/* Grid Video */}
                 <Grid item md xs={12}>
                     <LoadVideo
                         url="https://youtu.be/Yjea3jEmDvA"

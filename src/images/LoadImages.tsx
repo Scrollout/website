@@ -62,7 +62,7 @@ export default function LoadImage(props: any) {
     };
     return (
         <div className={classes.root}>
-            <Paper style={{ width: 500 }} elevation={elevation} onMouseOver={elevationUp} onMouseLeave={elevationDown}>
+            <Paper elevation={elevation} onMouseOver={elevationUp} onMouseLeave={elevationDown}>
                 <Button onClick={handleClickOpen}>
                     <img className={classes.image} alt={props.ImageTitle} src={props.ImageName} />
                 </Button>
