@@ -49,7 +49,7 @@ export default function LoadImage(props: any) {
     const [open, setOpen] = React.useState(false);
     const [elevation, setElevation] = React.useState(3);
     const elevationUp = () => {
-        setElevation(10)
+        setElevation(13)
     };
     const elevationDown = () => {
         setElevation(3)
