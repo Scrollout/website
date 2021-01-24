@@ -18,12 +18,12 @@ const useStyles = makeStyles((theme: Theme) =>
 export default function LoadVideo(props: any) {
     const classes = useStyles();
     const [elevation, setElevation] = React.useState(3);
-    const elevationUp = () => {
-        setElevation(13)
-    };
-    const elevationDown = () => {
-        setElevation(3)
-    };
+    function elevationUp(): void {
+        setElevation(13);
+    }
+    function elevationDown(): void {
+        setElevation(3);
+    }
     return (
         <div className={classes.root}>
 

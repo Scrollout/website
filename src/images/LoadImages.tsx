@@ -44,22 +44,22 @@ const Transition = React.forwardRef(function Transition(props: TransitionProps &
 });
 
 
-export default function LoadImage(props: any) {
+export default function LoadImage(props: any): JSX.Element {
     const classes = useStyles();
     const [open, setOpen] = React.useState(false);
     const [elevation, setElevation] = React.useState(3);
-    const elevationUp = () => {
-        setElevation(13)
-    };
-    const elevationDown = () => {
-        setElevation(3)
-    };
-    const handleClickOpen = () => {
+    function elevationUp(): void {
+        setElevation(13);
+    }
+    function elevationDown(): void {
+        setElevation(3);
+    }
+    function handleClickOpen(): void {
         setOpen(true);
-    };
-    const handleClose = () => {
+    }
+    function handleClose(): void {
         setOpen(false);
-    };
+    }
     return (
         <div className={classes.root}>
             <Paper elevation={elevation} onMouseOver={elevationUp} onMouseLeave={elevationDown}>

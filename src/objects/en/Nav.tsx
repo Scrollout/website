@@ -70,13 +70,13 @@ interface Props {
   children: React.ReactElement;
 }
 
-const HideOnScroll = ({ children }: Props) => {
-  const trigger = useScrollTrigger()
+function HideOnScroll({ children }: Props) {
+  const trigger = useScrollTrigger();
   return (
     <Slide appear={false} direction="down" in={!trigger}>
       {children}
     </Slide>
-  )
+  );
 }
 
 interface TabPanelProps {
@@ -85,7 +85,7 @@ interface TabPanelProps {
   value: any;
 }
 
-function TabPanel(props: TabPanelProps) {
+function TabPanel(props: TabPanelProps): JSX.Element {
   const { children, value, index, ...other } = props;
   const classes = customStyles();
   return (
@@ -108,7 +108,7 @@ function TabPanel(props: TabPanelProps) {
 }
 
 
-export default function Navigation() {
+export default function Navigation(): JSX.Element {
   const [value, setValue] = React.useState(JSON.parse(localStorage.getItem('TabID') || '0'));
   const handleChange = (event: React.ChangeEvent<{}>, newValue: number) => {
     setValue(newValue);
@@ -117,7 +117,7 @@ export default function Navigation() {
 
   const [customTheme, changeTheme] = React.useState(JSON.parse(localStorage.getItem('themeDark') || 'true'));
 
-  const setTheme = () => {
+  function setTheme(): void {
     changeTheme(!customTheme);
     localStorage.setItem('themeDark', JSON.stringify(!customTheme));
   }
