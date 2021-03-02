@@ -3,6 +3,8 @@ import Typography from '@material-ui/core/Typography';
 import Link from '@material-ui/core/Link';
 import Grid from '@material-ui/core/Grid';
 import LoadVideo from './../../../images/LoadVideos';
+import { styled } from '@material-ui/core/styles';
+import { compose, spacing, palette } from '@material-ui/system';
 
 const useStyles = makeStyles((theme: Theme) =>
     createStyles({
@@ -20,8 +22,16 @@ const useStyles = makeStyles((theme: Theme) =>
         indent: {
             paddingLeft: '1.25rem'
         },
+        code: {
+            background: theme.palette.background.default,
+            padding: 10,
+            margin: 5
+
+        }
     }),
 );
+
+const Code = styled('div')(compose(spacing, palette));
 
 export default function Install(): JSX.Element {
     const classes = useStyles();
@@ -83,8 +93,10 @@ export default function Install(): JSX.Element {
             </Typography>
 
                     <Typography className={classes.indent} gutterBottom variant="body1" color="textSecondary">
-                        <pre>
-                            apt-get install sudo -y
+
+                        <Code className={classes.code}>
+                            <code>
+                                apt-get install sudo -y
                 <br />sudo -i
                 <br />cd /tmp
                 <br />sudo apt-get install ca-certificates -yq
@@ -92,7 +104,8 @@ export default function Install(): JSX.Element {
                 <br />tar -xvf scrolloutf1.tar
                 <br />chmod 755 /tmp/scrolloutf1/www/bin/*
                 <br />/tmp/scrolloutf1/www/bin/install.sh
-                </pre>
+                </code>
+                        </Code>
                     </Typography>
 
                     <Typography className={classes.indent} gutterBottom variant="body1" color="textSecondary">

@@ -1,5 +1,6 @@
 import { makeStyles, Theme, createStyles } from '@material-ui/core/styles';
 import Typography from '@material-ui/core/Typography';
+import Divider from '@material-ui/core/Divider';
 import Grid from '@material-ui/core/Grid';
 import LoadVideo from './../../../images/LoadVideos';
 import LoadImage from './../../../images/LoadImages';
@@ -11,6 +12,12 @@ import Logs from './../../../images/logs.jpg';
 import Countries from './../../../images/countries.jpg';
 import Collector from './../../../images/collector.jpg';
 import Security from './../../../images/security.jpg';
+
+import { styled } from '@material-ui/core/styles';
+import { compose, spacing, palette } from '@material-ui/system';
+
+
+const Note = styled('div')(compose(spacing, palette));
 
 const useStyles = makeStyles((theme: Theme) =>
     createStyles({
@@ -30,6 +37,12 @@ const useStyles = makeStyles((theme: Theme) =>
             padding: 10
 
         },
+        note: {
+            background: theme.palette.background.default,
+            padding: 10,
+            margin: 5
+            
+        }
     }),
 );
 
@@ -55,16 +68,19 @@ export default function Configure(): JSX.Element {
                         <br />
                         <br />Secondary, an email gateway may be used as an outgoing gateway in case you want to add some new email features which are not provided by older email servers. For instance, Exchange 2000 or 2003 has no DKIM signing and verification service - a quality improvement for message delivery.
                         <br />
-                        <br /><b>Note:</b>
-                        <br />
-                        In order to start using this application you need to cover only the two steps of BASIC CONFIGURATION (points 1.1 and 1.2 below).
-                    </Typography>
 
-                    <Typography gutterBottom variant="h6" color="textSecondary">
+                        <Note className={classes.note}>
+                        <b>Note:</b>
+                        <br />
+                        In order to start using this application you must cover only the two steps of BASIC CONFIGURATION (points 1.1 and 1.2 below).
+                        </Note>
+                    </Typography>
+                    <Divider />
+                    <Typography gutterBottom variant="h4" color="textSecondary">
                         1. Basic configuration
                     </Typography>
 
-                    <Typography variant="subtitle1" color="textSecondary">
+                    <Typography variant="h5" color="textSecondary" className={classes.indent}>
                         1.1 CONNECT
                     </Typography>
 
@@ -80,8 +96,8 @@ export default function Configure(): JSX.Element {
                         />
                     </Grid>
                     </Typography>
-
-                    <Typography variant="subtitle1" color="textSecondary">
+                    <Divider />
+                    <Typography variant="h5" color="textSecondary" className={classes.indent}>
                         1.2 TRAFFIC
                         </Typography>
 
@@ -96,17 +112,17 @@ export default function Configure(): JSX.Element {
                         />
                     </Grid>
                         </Typography>
-
-                    <Typography gutterBottom variant="h6" color="textSecondary">
+                        <Divider />
+                    <Typography gutterBottom variant="h4" color="textSecondary">
                         2. Advanced configuration
                         </Typography>
 
-                    <Typography variant="subtitle1" color="textSecondary">
+                    <Typography variant="h5" color="textSecondary" className={classes.indent}>
                         2.1 SECURE
                         </Typography>
 
-                    <Typography variant="subtitle1" color="textSecondary">
-                        2.1.1 SECURITY
+                    <Typography variant="h5" color="textSecondary" className={classes.indent}>
+                        2.1.1 LEVELS
                         </Typography>
 
                     <Typography className={classes.indent} gutterBottom variant="body1" color="textSecondary">
@@ -120,8 +136,8 @@ export default function Configure(): JSX.Element {
                         />
                     </Grid>
                         </Typography>
-
-                    <Typography variant="subtitle1" color="textSecondary">
+                        <Divider />
+                    <Typography variant="h5" color="textSecondary" className={classes.indent}>
                         2.1.2 COUNTRIES
                         </Typography>
 
@@ -136,12 +152,12 @@ export default function Configure(): JSX.Element {
                         />
                         </Grid>
                         </Typography>
-
-                    <Typography variant="subtitle1" color="textSecondary">
+                        <Divider />
+                    <Typography variant="h5" color="textSecondary" className={classes.indent}>
                         2.2 COLLECT
                         </Typography>
 
-                    <Typography variant="subtitle1" color="textSecondary">
+                    <Typography variant="h5" color="textSecondary" className={classes.indent}>
                         2.2.1 SPAM & LEGIT has three roles:
                         </Typography>
 
@@ -150,11 +166,14 @@ export default function Configure(): JSX.Element {
                         <br />
                         <br />Feeder role: Scrollout F1 can learn from legit and spam messages, block sender email address and whitelist the sender domain using same Collector mailbox that is used for quarantine. Using an IMAP Client like MS Outlook you can easily drag & drop multiple emails into mailbox folders.In order to use the feeder feature, you need to: - Create two additional folders under this mailbox. Lets create a GOOD folder and a BAD folder. - Activate IMAP service on your email server. - Input the name, user & password of the mailbox, server IMAP address, and the GOOD and BAD folders.In case you created subfolders (instead of folders) under Inbox, you need to mention Inbox.GOOD and Inbox.BAD. Never use standard folders like Inbox and Sent Items. Scrollout will delete the messages older than 7 days.
                         <br />
-                        <br />Tip 1: With Microsoft Office Outlook you can open multiple mailboxes simultaneously. This method allows you to easily drag & drop multiple emails from other mailboxes in GOOD & BAD folders.
-                        <br />Tip 2: The Collector mailbox can be opened by multiple users via IMAP and they can share the GOOD and BAD folders. Depending on the permissions set they can read, contribute, delete etc.
-                        <br />Tip 3: Never whitelist public email providers (yahoo, gmail, hotmail etc.). By doing that, you will allow a large number of spammers to send junk emails. In case you did that, find spam emails originating from those domains and drag them in BAD folder.
+                        <Note className={classes.note}>
+                        <b>Tip 1:</b> With Microsoft Office Outlook you can open multiple mailboxes simultaneously. This method allows you to easily drag & drop multiple emails from other mailboxes in GOOD & BAD folders.
                         <br />
-                        <br />Spam traps role: its goal is to infect spammers' databases with traps (alphabetically). Press "Get code" and hide the email addresses from the csv file into your web page. In approximately 1 month you will receive spam in the Collector's Inbox which can be used to feed Scrollout F1.
+                        <b>Tip 2:</b> The Collector mailbox can be opened by multiple users via IMAP and they can share the GOOD and BAD folders. Depending on the permissions set they can read, contribute, delete etc.
+                        <br />
+                        <b>Tip 3:</b> Never whitelist public email providers (yahoo, gmail, hotmail etc.). By doing that, you will allow a large number of spammers to send junk emails. In case you did that, find spam emails originating from those domains and drag them in BAD folder.
+                        </Note>
+                        Spam traps role: its goal is to infect spammers' databases with traps (alphabetically). Press "Get code" and hide the email addresses from the csv file into your web page. In approximately 1 month you will receive spam in the Collector's Inbox which can be used to feed Scrollout F1.
                         <Grid item md={6} xs={12}>
                         <LoadImage
                             ImageName={Collector}
@@ -163,8 +182,8 @@ export default function Configure(): JSX.Element {
                         />
                         </Grid>
                         </Typography>
-
-                    <Typography variant="subtitle1" color="textSecondary">
+                        <Divider />
+                    <Typography variant="h5" color="textSecondary" className={classes.indent}>
                         2.2.2 LiteDLP can be used to:
                         </Typography>
 
@@ -179,12 +198,12 @@ export default function Configure(): JSX.Element {
                         />
                         </Grid>
                         </Typography>
-
-                    <Typography variant="subtitle1" color="textSecondary">
+                        <Divider />
+                    <Typography variant="h5" color="textSecondary" className={classes.indent}>
                         2.4 MONITOR
                         </Typography>
 
-                    <Typography variant="subtitle1" color="textSecondary">
+                    <Typography variant="h5" color="textSecondary" className={classes.indent}>
                         2.4.1 LOGS
                         </Typography>
 
@@ -198,7 +217,8 @@ export default function Configure(): JSX.Element {
                         />
                         </Grid>
                         </Typography>
-                    <Typography variant="subtitle1" color="textSecondary">
+                        <Divider />
+                    <Typography variant="h5" color="textSecondary" className={classes.indent}>
                         2.4.2 STATS
                         </Typography>
                     <Typography className={classes.indent} gutterBottom variant="body1" color="textSecondary">
