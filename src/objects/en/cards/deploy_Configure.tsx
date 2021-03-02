@@ -80,7 +80,7 @@ export default function Configure(): JSX.Element {
                         1. Basic configuration
                     </Typography>
 
-                    <Typography variant="h5" color="textSecondary" className={classes.indent}>
+                    <Typography variant="h6" color="textSecondary" className={classes.indent}>
                         1.1 CONNECT
                     </Typography>
 
@@ -97,7 +97,7 @@ export default function Configure(): JSX.Element {
                     </Grid>
                     </Typography>
                     <Divider />
-                    <Typography variant="h5" color="textSecondary" className={classes.indent}>
+                    <Typography variant="h6" color="textSecondary" className={classes.indent}>
                         1.2 TRAFFIC
                         </Typography>
 
@@ -117,11 +117,11 @@ export default function Configure(): JSX.Element {
                         2. Advanced configuration
                         </Typography>
 
-                    <Typography variant="h5" color="textSecondary" className={classes.indent}>
+                    <Typography variant="h6" color="textSecondary" className={classes.indent}>
                         2.1 SECURE
                         </Typography>
 
-                    <Typography variant="h5" color="textSecondary" className={classes.indent}>
+                    <Typography variant="h6" color="textSecondary" className={classes.indent}>
                         2.1.1 LEVELS
                         </Typography>
 
@@ -137,7 +137,7 @@ export default function Configure(): JSX.Element {
                     </Grid>
                         </Typography>
                         <Divider />
-                    <Typography variant="h5" color="textSecondary" className={classes.indent}>
+                    <Typography variant="h6" color="textSecondary" className={classes.indent}>
                         2.1.2 COUNTRIES
                         </Typography>
 
@@ -153,11 +153,11 @@ export default function Configure(): JSX.Element {
                         </Grid>
                         </Typography>
                         <Divider />
-                    <Typography variant="h5" color="textSecondary" className={classes.indent}>
+                    <Typography variant="h6" color="textSecondary" className={classes.indent}>
                         2.2 COLLECT
                         </Typography>
 
-                    <Typography variant="h5" color="textSecondary" className={classes.indent}>
+                    <Typography variant="h6" color="textSecondary" className={classes.indent}>
                         2.2.1 SPAM & LEGIT has three roles:
                         </Typography>
 
@@ -183,7 +183,7 @@ export default function Configure(): JSX.Element {
                         </Grid>
                         </Typography>
                         <Divider />
-                    <Typography variant="h5" color="textSecondary" className={classes.indent}>
+                    <Typography variant="h6" color="textSecondary" className={classes.indent}>
                         2.2.2 LiteDLP can be used to:
                         </Typography>
 
@@ -199,11 +199,11 @@ export default function Configure(): JSX.Element {
                         </Grid>
                         </Typography>
                         <Divider />
-                    <Typography variant="h5" color="textSecondary" className={classes.indent}>
+                    <Typography variant="h6" color="textSecondary" className={classes.indent}>
                         2.4 MONITOR
                         </Typography>
 
-                    <Typography variant="h5" color="textSecondary" className={classes.indent}>
+                    <Typography variant="h6" color="textSecondary" className={classes.indent}>
                         2.4.1 LOGS
                         </Typography>
 
@@ -218,7 +218,7 @@ export default function Configure(): JSX.Element {
                         </Grid>
                         </Typography>
                         <Divider />
-                    <Typography variant="h5" color="textSecondary" className={classes.indent}>
+                    <Typography variant="h6" color="textSecondary" className={classes.indent}>
                         2.4.2 STATS
                         </Typography>
                     <Typography className={classes.indent} gutterBottom variant="body1" color="textSecondary">
