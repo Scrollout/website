@@ -33,7 +33,7 @@ export default function Install(): JSX.Element {
 
                 {/* Grid text */}
                 <Grid item md={8}>
-                    <Typography gutterBottom variant="h5" component="h2" className={classes.title}>
+                    <Typography gutterBottom component="h2" className={classes.title}>
                         INSTALLATION guide
             </Typography>
 
@@ -83,7 +83,7 @@ export default function Install(): JSX.Element {
             </Typography>
 
                     <Typography className={classes.indent} gutterBottom variant="body1" color="textSecondary">
-                        <code>
+                        <pre>
                             apt-get install sudo -y
                 <br />sudo -i
                 <br />cd /tmp
@@ -92,7 +92,7 @@ export default function Install(): JSX.Element {
                 <br />tar -xvf scrolloutf1.tar
                 <br />chmod 755 /tmp/scrolloutf1/www/bin/*
                 <br />/tmp/scrolloutf1/www/bin/install.sh
-                </code>
+                </pre>
                     </Typography>
 
                     <Typography className={classes.indent} gutterBottom variant="body1" color="textSecondary">
