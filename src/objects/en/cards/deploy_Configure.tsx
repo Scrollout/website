@@ -40,7 +40,8 @@ const useStyles = makeStyles((theme: Theme) =>
         note: {
             background: theme.palette.background.default,
             padding: 10,
-            margin: 5
+            margin: 5,
+            border: "1px solid grey",
             
         }
     }),

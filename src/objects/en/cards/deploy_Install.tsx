@@ -6,6 +6,7 @@ import LoadVideo from './../../../images/LoadVideos';
 import { styled } from '@material-ui/core/styles';
 import { compose, spacing, palette } from '@material-ui/system';
 
+
 const useStyles = makeStyles((theme: Theme) =>
     createStyles({
         root: {
@@ -25,8 +26,8 @@ const useStyles = makeStyles((theme: Theme) =>
         code: {
             background: theme.palette.background.default,
             padding: 10,
-            margin: 5
-
+            margin: 5,
+            border: "1px solid grey",
         }
     }),
 );
