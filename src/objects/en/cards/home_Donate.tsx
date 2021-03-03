@@ -2,6 +2,7 @@ import { makeStyles, createStyles, Theme } from '@material-ui/core/styles';
 import Grid from '@material-ui/core/Grid';
 import Typography from '@material-ui/core/Typography';
 import Link from '@material-ui/core/Link';
+import FavoriteIcon from '@material-ui/icons/Favorite';
 
 const useStyles = makeStyles((theme: Theme) =>
   createStyles({
@@ -13,17 +14,9 @@ const useStyles = makeStyles((theme: Theme) =>
       margin: 'auto',
       maxWidth: 500,
     },
-    image: {
-      width: '75%',
-    },
-    img: {
-      margin: 'auto',
-      display: 'block',
-      maxWidth: '100%',
-      maxHeight: '100%',
-    }
   }),
 );
+
 
 export default function Donate() {
   const classes = useStyles();
@@ -31,45 +24,33 @@ export default function Donate() {
   return (
     <div className={classes.root}>
 
-      {/* Grid Container MAIN */}
+
       <Grid container spacing={0}>
 
         {/* Grid IMAGE */}
-        <Grid item xs={12}>
-          <Typography gutterBottom variant="h5" component="h2">
-            Contribute to the project
-            </Typography>
+        <Grid item xs={1}>
+          <FavoriteIcon fontSize='large' />
         </Grid>
 
         {/* Grid Container MIDDLE TEXT */}
-        <Grid item xs={12} sm container>
+        <Grid item xs={11} md container>
 
           {/* Grid Container TEXT */}
-          <Grid item xs container direction="column" spacing={2}>
-            {/* Grid Donate */}
+          <Grid item md container spacing={1}>
+
+            {/* Grid Container TEXT */}
             <Grid item>
-              <Typography variant="subtitle1">
-                • Donate to keep this project free
+              <Typography gutterBottom variant="h5" component="h2">
+                Contribute to the project
+            </Typography>
+              <Typography variant="subtitle1" >
+                Donate to keep this project free using PayPal: <Link href="https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=TSGC9M53JPVCQ" target="_blank">USD</Link> or <Link href="https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=H392JXKWPSNGY" target="_blank">EUR</Link>
               </Typography>
-              <Typography variant="body1" >
-                PayPal: <Link href="https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=TSGC9M53JPVCQ" target="_blank">USD</Link> or <Link href="https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=H392JXKWPSNGY" target="_blank">EUR</Link>
+              <Typography variant="subtitle1" >
+                If you are you using Scrollout F1, please <Link href="http://sourceforge.net/projects/scrollout/reviews/" target="_blank">review here.</Link>
               </Typography>
             </Grid>
-
-            {/* Grid Container Review */}
-            <Grid item>
-              <Typography variant="subtitle1">
-                • Are you using Scrollout F1?
-                </Typography>
-              <Typography variant="body1" >
-                Please provide a <Link href="http://sourceforge.net/projects/scrollout/reviews/" target="_blank">review here.</Link>
-              </Typography>
-            </Grid>
-
           </Grid>
-
-
-
         </Grid>
       </Grid>
 
