@@ -28,12 +28,12 @@ export default function Donate() {
       <Grid container spacing={0}>
 
         {/* Grid IMAGE */}
-        <Grid item xs={1}>
+        <Grid item xs={2}>
           <FavoriteIcon fontSize='large' />
         </Grid>
 
         {/* Grid Container MIDDLE TEXT */}
-        <Grid item xs={11} md container>
+        <Grid item xs={10} md container>
 
           {/* Grid Container TEXT */}
           <Grid item md container spacing={1}>
