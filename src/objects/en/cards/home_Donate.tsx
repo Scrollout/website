@@ -2,7 +2,7 @@ import { makeStyles, createStyles, Theme } from '@material-ui/core/styles';
 import Grid from '@material-ui/core/Grid';
 import Typography from '@material-ui/core/Typography';
 import Link from '@material-ui/core/Link';
-import FavoriteIcon from '@material-ui/icons/Favorite';
+import ThumbUpOutlinedIcon from '@material-ui/icons/ThumbUpOutlined';
 
 const useStyles = makeStyles((theme: Theme) =>
   createStyles({
@@ -29,7 +29,7 @@ export default function Donate() {
 
         {/* Grid IMAGE */}
         <Grid item xs={2}>
-          <FavoriteIcon fontSize='large' />
+          <ThumbUpOutlinedIcon fontSize='large' />
         </Grid>
 
         {/* Grid Container MIDDLE TEXT */}

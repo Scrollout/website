@@ -131,7 +131,9 @@ export default function Navigation(): JSX.Element {
 
       <HideOnScroll>
         <Box position="relative" bgcolor="background.paper" zIndex="tooltip" color='text.disabled'>
-          <button style={{ cursor: 'pointer' }} className={classes.logo}><img src={Logo} alt="Scrollout" className={classes.image} onClick={() => setTheme()} /></button>
+          <button style={{ cursor: 'pointer' }} className={classes.logo}><img src={Logo} alt="Scrollout"
+            className={classes.image} onClick={() => setTheme()} />
+          </button>
         </Box>
       </HideOnScroll>
 
