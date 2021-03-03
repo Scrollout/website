@@ -23,8 +23,6 @@ export default function Donate() {
 
   return (
     <div className={classes.root}>
-
-
       <Grid container spacing={0}>
 
         {/* Grid IMAGE */}
@@ -35,22 +33,17 @@ export default function Donate() {
         {/* Grid Container MIDDLE TEXT */}
         <Grid item xs={10} md container>
 
-          {/* Grid Container TEXT */}
-          <Grid item md container spacing={1}>
 
-            {/* Grid Container TEXT */}
-            <Grid item>
-              <Typography gutterBottom variant="h5" component="h2">
-                Contribute to the project
+          <Typography gutterBottom variant="h5" component="h2">
+            Contribute to the project
             </Typography>
-              <Typography variant="subtitle1" >
-                Donate to keep this project free using PayPal: <Link href="https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=TSGC9M53JPVCQ" target="_blank">USD</Link> or <Link href="https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=H392JXKWPSNGY" target="_blank">EUR</Link>
-              </Typography>
-              <Typography variant="subtitle1" >
-                If you are you using Scrollout F1, please <Link href="http://sourceforge.net/projects/scrollout/reviews/" target="_blank">review here.</Link>
-              </Typography>
-            </Grid>
-          </Grid>
+          <Typography variant="subtitle1" >
+            Donate to keep this project free using PayPal: <Link href="https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=TSGC9M53JPVCQ" target="_blank">USD</Link> or <Link href="https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=H392JXKWPSNGY" target="_blank">EUR</Link>
+          </Typography>
+          <Typography variant="subtitle1" >
+            If you are you using Scrollout F1, please <Link href="http://sourceforge.net/projects/scrollout/reviews/" target="_blank">review here.</Link>
+          </Typography>
+
         </Grid>
       </Grid>
 
