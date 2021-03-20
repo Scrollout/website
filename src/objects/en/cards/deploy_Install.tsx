@@ -115,7 +115,7 @@ export default function Install(): JSX.Element {
                                 <br />tar -xvf scrolloutf1.tar
                                 <br />chmod 755 /tmp/scrolloutf1/www/bin/*
                                 <br />/tmp/scrolloutf1/www/bin/install.sh
-                            </code>
+                        </code>
 
                     </Typography>
 
