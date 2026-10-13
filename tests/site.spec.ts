@@ -8,6 +8,7 @@ const shots = (project: string) => project === 'desktop' || project === 'mobile'
 for (const path of pages) {
   test.describe(path, () => {
     test('renders cleanly', async ({ page, baseURL }, info) => {
+      test.setTimeout(60_000);
       const errors: string[] = [];
       const failed: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
@@ -38,6 +39,7 @@ for (const path of pages) {
     });
 
     test('images load and in-page anchors exist', async ({ page }) => {
+      test.setTimeout(60_000);
       await page.goto(path);
       await page.evaluate(() => Promise.all([...document.images].map((i) => (i.loading === 'lazy' ? (i.loading = 'eager') : 0, i.decode().catch(() => {})))));
       const broken = await page.evaluate(() => [...document.images].filter((i) => !i.naturalWidth).map((i) => i.src));
@@ -59,6 +61,7 @@ for (const path of pages) {
 }
 
 test('every internal link found by crawling resolves', async ({ page, request, baseURL }) => {
+  test.setTimeout(120_000); // visits every page in turn; slow engines under load need headroom
   const seen = new Set<string>();
   const queue = ['/'];
   const bad: string[] = [];
@@ -154,6 +157,7 @@ for (const [path, field, to] of [
   ['/reputation', 'Value', 'marius.gologan+reputation@gmail.com'],
 ] as const) {
   test(`request form on ${path}: usable, labelled, builds the message`, async ({ page }) => {
+    test.setTimeout(90_000); // includes the form's 3 s minimum-time gate; slow engines under load need headroom
     await page.goto(path);
     const form = page.locator('form.mail-form');
     await expect(form).toBeVisible();
