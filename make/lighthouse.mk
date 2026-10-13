@@ -14,12 +14,15 @@ LH_TIMEOUT ?= 300
 LHCI      ?= @lhci/cli@0.14.0
 # empty = every page of the sitemap (scripts/lighthouse-site.sh)
 LH_PAGES  ?=
+# CI splits the sitemap over jobs: this job audits pages i with i % LH_JOB_COUNT == LH_JOB_INDEX (0-based); 1 job = all
+LH_JOB_INDEX ?= 0
+LH_JOB_COUNT ?= 1
 .PHONY: lighthouse lighthouse-ci lighthouse-quick
 
 lighthouse: ## Lighthouse over every page in the sitemap, mobile+desktop, in parallel shards, fails on a budget miss (site on $(LH_PORT))
 	@for i in $$(seq 30); do curl -s -o /dev/null http://localhost:$(LH_PORT)/ && break; sleep 1; done
 	@LH_PORT=$(LH_PORT) LH_OUT=$(LH_OUT) LH_SHARDS=$(LH_SHARDS) LH_CPUS=$(LH_CPUS) LH_TIMEOUT=$(LH_TIMEOUT) \
-	  PW_VERSION=$(PW_VERSION) LHCI=$(LHCI) LH_PAGES="$(LH_PAGES)" sh scripts/lighthouse-site.sh
+	  PW_VERSION=$(PW_VERSION) LHCI=$(LHCI) LH_PAGES="$(LH_PAGES)" LH_JOB_INDEX=$(LH_JOB_INDEX) LH_JOB_COUNT=$(LH_JOB_COUNT) sh scripts/lighthouse-site.sh
 
 lighthouse-ci: ## run site on $(LH_PORT), run `lighthouse`, stop it (non-zero if a budget is missed)
 	@$(MAKE) --no-print-directory run SITE_NAME=$(LH_NAME) SITE_PORT=$(LH_PORT)

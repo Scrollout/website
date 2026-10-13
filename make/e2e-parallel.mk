@@ -4,6 +4,8 @@ E2E_SCOPES ?= desktop mobile firefox webkit iphone pixel ipad laptop wide
 E2E_WORKERS ?= 2
 # 9 scopes x 1.3 CPUs fit 12 cores; default is min(1.3, CPUs) so a 1-CPU host works; override E2E_CPUS to tune
 E2E_CPUS ?= $(shell n=$$(nproc 2>/dev/null || echo 1); awk -v n=$$n 'BEGIN{print (n<1.3?n:1.3)}')
+# CI splits a scope over runners: E2E_SHARD=1/2 passes --shard=1/2 to Playwright (empty = the whole scope)
+E2E_SHARD ?=
 E2E_SUMMARY ?= $(or $(GITHUB_STEP_SUMMARY),reports/e2e/summary.md)
 
 .PHONY: e2e-parallel e2e-scope-%
@@ -20,5 +22,5 @@ e2e-scope-%:
 	  -v $(CURDIR):/work -w /work -e BASE_URL=http://localhost:$(SITE_PORT) \
 	  -e PLAYWRIGHT_JSON_OUTPUT_NAME=reports/e2e/$*.json \
 	  mcr.microsoft.com/playwright:v$(PW_VERSION)-noble \
-	  npx playwright test --project=$* --workers=$(E2E_WORKERS) --reporter=json --output=test-results/$* >/dev/null; \
+	  npx playwright test --project=$* --workers=$(E2E_WORKERS) $(if $(E2E_SHARD),--shard=$(E2E_SHARD)) --reporter=json --output=test-results/$* >/dev/null; \
 	  rc=$$?; echo "scope $*: exit $$rc"; exit $$rc
