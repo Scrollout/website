@@ -4,7 +4,7 @@ SITE_PORT  ?= 4321
 
 PW_VERSION ?= 1.64.0
 
-.PHONY: harden-check help install dev build check docker-build run stop logs test e2e shots clean
+.PHONY: start harden-check help install dev build check docker-build run stop logs test e2e shots clean
 
 help: ## list targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-13s %s\n", $$1, $$2}'
@@ -21,7 +21,9 @@ build: ## type-check and build into dist/
 docker-build: ## build the container image
 	docker build -t $(SITE_IMAGE) .
 
-run: docker-build stop ## build and run in a container, http://localhost:$(SITE_PORT)
+run: docker-build start ## build and run in a container, http://localhost:$(SITE_PORT)
+
+start: stop ## run the already built image (CI loads it from an artifact), http://localhost:$(SITE_PORT)
 	docker run -d --name $(SITE_NAME) -p 127.0.0.1:$(SITE_PORT):8080 \
 	  --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m \
 	  --cap-drop ALL --security-opt no-new-privileges:true \

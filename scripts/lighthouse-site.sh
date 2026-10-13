@@ -2,7 +2,7 @@
 # Lighthouse over the whole site, fast: every page of the sitemap, split into shards that run in parallel
 # containers (each pinned to LH_CPUS cpus). One run per page; only the pages that missed a budget are repeated once
 # with 3 runs and judged on the median, so noise does not fail the build but real regressions do.
-# Env: LH_PORT LH_OUT LH_SHARDS LH_CPUS LH_TIMEOUT PW_VERSION LHCI LH_PAGES (optional, overrides the sitemap)
+# Env: LH_PORT LH_OUT LH_SHARDS LH_CPUS LH_TIMEOUT PW_VERSION LHCI LH_PAGES (optional, overrides the sitemap) LH_JOB_INDEX LH_JOB_COUNT (CI: audit every LH_JOB_COUNT-th page)
 set -u
 : "${LH_PORT:=4322}" "${LH_OUT:=reports/lighthouse}" "${LH_SHARDS:=4}" "${LH_CPUS:=2}" "${LH_TIMEOUT:=300}"
 : "${PW_VERSION:=1.64.0}" "${LHCI:=@lhci/cli@0.14.0}"
@@ -10,6 +10,7 @@ base="http://localhost:$LH_PORT"
 img="mcr.microsoft.com/playwright:v$PW_VERSION-noble"
 
 pages=${LH_PAGES:-$(curl -fsS "$base/sitemap-0.xml" | grep -o '<loc>[^<]*' | sed 's/<loc>//; s#^https\?://[^/]*##; s#^$#/#; s#\(.\)/$#\1#')}
+pages=$(echo "$pages" | awk -v i="${LH_JOB_INDEX:-0}" -v n="${LH_JOB_COUNT:-1}" '(NR - 1) % n == i')
 [ -n "$pages" ] || { echo "no pages found (sitemap or LH_PAGES)"; exit 2; }
 echo "lighthouse: $(echo "$pages" | wc -w) pages, $LH_SHARDS shards x $LH_CPUS cpus"
 
