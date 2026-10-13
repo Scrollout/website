@@ -18,14 +18,19 @@ for (const r of npm?.results || []) for (const p of r.packages) add('npm lockfil
 for (const f of images)
   for (const r of read(f).results || []) for (const p of r.packages) add(f.slice(10, -5), p, false);
 writeFileSync(join(dir, 'osv.json'), JSON.stringify({ npm, images: images.map((f) => ({ file: f, ...read(f) })), findings: rows }, null, 2));
-const prod = rows.filter((r) => !r.dev);
+// Explicit allowlist (make/deps/accepted.json: id, until, reason): accepted findings stay listed and stop failing until `until` (UTC date).
+const today = new Date().toISOString().slice(0, 10);
+const accepted = existsSync('make/deps/accepted.json') ? JSON.parse(readFileSync('make/deps/accepted.json', 'utf8')) : [];
+for (const r of rows) r.until = accepted.find((a) => a.id === r.id && a.until >= today)?.until;
+const prodAll = rows.filter((r) => !r.dev);
+const prod = prodAll.filter((r) => !r.until);
 const dev = rows.filter((r) => r.dev);
 const missing = !npm;
 const table = (head, body) => [`| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`, ...body.map((r) => `| ${r.join(' | ')} |`)].join('\n');
 const osvMd = [
   '### Vulnerabilities (OSV-Scanner: package-lock.json + Dockerfile base images)',
   missing ? '\nOSV-Scanner produced no result: **error**.' : '',
-  rows.length ? '\n' + table(['Scope', 'Package', 'Advisory', 'Summary', 'Effect'], rows.map((r) => [r.scope, r.pkg, r.id, r.summary, r.dev ? 'dev only, non-failing' : '**production, fails**'])) : '\nNo known vulnerabilities.',
+  rows.length ? '\n' + table(['Scope', 'Package', 'Advisory', 'Summary', 'Effect'], rows.map((r) => [r.scope, r.pkg, r.id, r.summary, r.dev ? 'dev only, non-failing' : r.until ? `accepted until ${r.until}` : '**production, fails**'])) : '\nNo known vulnerabilities.',
 ].join('\n');
 writeFileSync(join(dir, 'osv.md'), osvMd + '\n');
 
@@ -53,6 +58,7 @@ writeFileSync(join(dir, 'outdated.md'), outMd + '\n');
 const fail = missing || prod.length > 0;
 const short = [
   ['osv (prod+images)', fail ? 'FAIL' : 'PASS', prod.length, 'known vulns in production deps / base images'],
+  ['osv (accepted)', 'INFO', prodAll.length - prod.length, 'allowlisted until expiry (make/deps/accepted.json)'],
   ['osv (dev only)', 'INFO', dev.length, 'dev-only advisories, non-failing'],
   ['renovate', rep ? 'INFO' : 'ERROR', out.length, 'npm / Dockerfile / make image updates available'],
   ['actions', 'INFO', stale.length, `of ${actions.length} SHA-pinned actions have a newer tag or a moved pin`],
