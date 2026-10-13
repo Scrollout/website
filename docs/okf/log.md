@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-10-13
+* Docs synced with the code: README (targets, forms, noindex), [build and CI](build-and-ci.md) (latest run), [architecture](architecture.md) (redirect, sitemap, reply-to, preview deploy, v1.0.0 comparison), milestone status lines for M2, M3, M6.
 * Added [website architecture](architecture.md) with a flow diagram.
 * Upgraded to Astro 7.3.8 (Node >=22.12), sitemap 3.7.4, sharp 0.35.5, TypeScript 6; `npm audit --omit=dev` and Trivy clean; dev-only Playwright 1.49.1 advisories accepted (pinned to the container) ([build and CI](build-and-ci.md)).
 * Baseline committed on `redesign/astro` (5 commits); worktrees `perf`, `deps`, `content`, `ui` created with separate ports ([build and CI](build-and-ci.md)).
