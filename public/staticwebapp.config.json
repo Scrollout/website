@@ -1,6 +1,17 @@
 {
   "routes": [
     {
+      "route": "/deploy",
+      "redirect": "/deploy/install",
+      "statusCode": 301
+    },
+    {
+      "route": "/deploy/bitdefender*",
+      "headers": {
+        "X-Robots-Tag": "noindex"
+      }
+    },
+    {
       "route": "/_astro/*",
       "headers": {
         "Cache-Control": "public, max-age=31536000, immutable"

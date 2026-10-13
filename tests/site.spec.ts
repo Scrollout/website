@@ -85,9 +85,20 @@ test('sitemap lists only live pages', async ({ request, baseURL }) => {
   const smPath = new URL(index.match(/<loc>([^<]+)<\/loc>/)![1]).pathname;
   const xml = await (await request.get(smPath)).text();
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
-  expect(locs.length).toBeGreaterThanOrEqual(pages.length);
+  expect(locs.length).toBeGreaterThanOrEqual(pages.length - 1); // BitDefender is left out on purpose
   for (const p of locs) expect((await request.get(p)).status(), p).toBe(200);
   expect(baseURL).toBeTruthy();
+});
+
+test('BitDefender is unlisted and /deploy redirects', async ({ request }) => {
+  const xml = await (await request.get('/sitemap-0.xml')).text();
+  expect(xml, 'sitemap').not.toContain('bitdefender');
+  const bd = await request.get('/deploy/bitdefender');
+  expect(bd.status()).toBe(200);
+  expect(bd.headers()['x-robots-tag']).toContain('noindex');
+  const r = await request.get('/deploy', { maxRedirects: 0 });
+  expect(r.status()).toBe(301);
+  expect(r.headers()['location']).toContain('/deploy/install');
 });
 
 test('unknown URL returns the 404 page', async ({ page }) => {
