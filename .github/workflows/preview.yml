@@ -31,17 +31,25 @@ jobs:
     permissions:
       contents: read
     steps:
+      # main's own tooling (Dockerfile, Makefile, scripts) runs on the runner; the previewed ref is only data
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ inputs.source_ref }}
+          path: src-preview
           persist-credentials: false
 
-      - name: Build the image
-        run: make docker-build
+      # main's Dockerfile with the previewed ref as build context: its RUN steps (npm ci, astro build) run inside
+      # BuildKit, never on the runner, and no cache action is used in this job
+      - name: Build the image from the previewed ref
+        run: docker build -f Dockerfile -t preview-site src-preview
 
       - name: Take dist/ out of the image
         run: |
-          id=$(docker create scrollout-site)
+          id=$(docker create preview-site)
           docker cp "$id":/usr/share/nginx/html ./dist
           docker rm "$id"
 
@@ -94,6 +102,16 @@ jobs:
           echo "::add-mask::$token"
           echo "value=$token" >> "$GITHUB_OUTPUT"
 
+      # read-only evidence that the live build is untouched (the role may lack builds/read: then it says so)
+      - name: Record the SWA environments before
+        id: before
+        run: |
+          if az staticwebapp environment list -n "$SWA_NAME" -g "$SWA_RESOURCE_GROUP" --query "[].{name:name,buildId:buildId}" -o json > "$RUNNER_TEMP/before.json" 2>/dev/null; then
+            echo "listed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "- environment list unavailable to this role (needs builds/read); check it by hand, see the preview runbook" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Publish to the preview environment
         id: deploy
         uses: Azure/static-web-apps-deploy@1a947af9992250f3bc2e68ad0754c0b0c11566c9 # v1
@@ -112,3 +130,15 @@ jobs:
         run: |
           echo "Preview: $URL (noindex)" >> "$GITHUB_STEP_SUMMARY"
           make live-check URLS="$URL"
+          curl -sSI --max-time 30 "$URL/" | tr -d '\r' | grep -i '^x-robots-tag:.*noindex' > /dev/null \
+            || { echo "the preview home page lacks X-Robots-Tag noindex"; exit 1; }
+
+      - name: Live build is unchanged
+        if: steps.before.outputs.listed == 'true'
+        run: |
+          az staticwebapp environment list -n "$SWA_NAME" -g "$SWA_RESOURCE_GROUP" --query "[].{name:name,buildId:buildId}" -o json > "$RUNNER_TEMP/after.json"
+          before=$(jq -c '[.[] | select(.name == "default")]' "$RUNNER_TEMP/before.json")
+          after=$(jq -c '[.[] | select(.name == "default")]' "$RUNNER_TEMP/after.json")
+          echo "- default environment before: $before, after: $after" >> "$GITHUB_STEP_SUMMARY"
+          echo "- all environments after: $(jq -c . "$RUNNER_TEMP/after.json")" >> "$GITHUB_STEP_SUMMARY"
+          [ "$before" = "$after" ]

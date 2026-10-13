@@ -10,7 +10,9 @@ generated: { by: claude-code/sonnet-5.5, at: 2026-10-13T16:30:00Z }
 
 ## Why
 - The SWA deploy token and the identity's role reach the whole app, so any credential a PR job can obtain can overwrite the live site. Preview and live differ only by a CLI flag.
-- The `main` credential is already trusted: only workflows running from `main` can use it, so only writers to `main` can start a preview. `source_ref` is data (checked out for a read-only build), never code with a token.
+- The `main` credential is already trusted: only workflows running from `main` can use it, so only writers to `main` can start a preview.
+- **Isolated:** the `build` job holds no token and no cache; it runs main's Dockerfile, Makefile and scripts, and the previewed ref is only the Docker build context, whose `RUN` steps run inside BuildKit, not on the runner. The `deploy` job never checks out `source_ref`; it takes the built files as data.
+- **Not isolated:** the built files are untrusted content (they can ship any page or `staticwebapp.config.json` route to the preview URL, which is public and noindex), and a bad build can fill the runner's disk or time out. Anything that writes to `main` can change `preview.yml` itself.
 - The runbook: [previews](../runbook-preview.md). Workflow rules are enforced by `scripts/check-workflow-perms.py`.
 
 ## Rejected

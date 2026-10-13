@@ -71,6 +71,7 @@ jobs:
           retention-days: 3
 
   e2e:
+    needs: container # the cheap hardening and probe checks fail first
     runs-on: ubuntu-latest
     timeout-minutes: 8
     strategy:

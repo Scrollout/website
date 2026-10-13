@@ -4,9 +4,10 @@
 GitHub rejects such a call when the workflow loads (the run never starts), so this catches it before a push.
 2. Preview rules: no job uses `environment:`; preview.yml is workflow_dispatch only, never mentions the live
    environment, grants exactly contents:read (workflow and build job) and id-token:write + contents:read (deploy job),
-   and uses inputs.source_ref once, in a checkout `ref:` line only.
+   runs the deploy job only on main with the literal deployment_environment: preview, and references inputs only in the
+   build job's source checkout `with.ref` (any other use, also via github.event.inputs or toJSON(inputs), fails).
 Usage: check-workflow-perms.py [dir]   (default .github/workflows)"""
-import sys, glob, os
+import sys, glob, os, re
 import yaml
 
 LEVEL = {None: 0, 'none': 0, 'read': 1, 'write': 2}
@@ -23,6 +24,22 @@ def expand(p):
     if p == 'write-all':
         return {s: 2 for s in SCOPES}
     return {s: LEVEL[(p or {}).get(s)] for s in SCOPES}
+
+
+def strings(node, path=()):
+    """Yield (path, string) for every string value in a parsed YAML tree."""
+    if isinstance(node, str):
+        yield path, node
+    elif isinstance(node, dict):
+        for k, v in node.items():
+            yield from strings(k, path + ('<key>',)) if isinstance(k, str) else ()
+            yield from strings(v, path + (k,))
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            yield from strings(v, path + (i,))
+
+
+INPUT_REF = re.compile(r'\binputs\b|github\.event\.inputs|toJSON\(\s*inputs')
 
 
 def preview_rules(d, wfs):
@@ -49,15 +66,28 @@ def preview_rules(d, wfs):
     if y.get('permissions') != {'contents': 'read'}:
         fail('preview.yml top-level permissions must be exactly contents: read')
     jobs = y.get('jobs') or {}
-    if (jobs.get('build') or {}).get('permissions') != {'contents': 'read'}:
-        fail('preview.yml build job permissions must be exactly contents: read')
-    if (jobs.get('deploy') or {}).get('permissions') != {'id-token': 'write', 'contents': 'read'}:
-        fail('preview.yml deploy job permissions must be exactly id-token: write, contents: read')
     if set(jobs) != {'build', 'deploy'}:
         fail(f'preview.yml jobs must be build and deploy, got {sorted(jobs)}')
-    uses = [l.strip() for l in text.splitlines() if 'inputs.source_ref' in l and not l.strip().startswith('#')]
-    if len(uses) != 1 or not uses[0].startswith('ref:'):
-        fail(f'preview.yml: inputs.source_ref must appear once, in a checkout ref: line (found {uses})')
+    build, deploy = jobs.get('build') or {}, jobs.get('deploy') or {}
+    if build.get('permissions') != {'contents': 'read'}:
+        fail('preview.yml build job permissions must be exactly contents: read')
+    if deploy.get('permissions') != {'id-token': 'write', 'contents': 'read'}:
+        fail('preview.yml deploy job permissions must be exactly id-token: write, contents: read')
+    if deploy.get('if') != "github.ref == 'refs/heads/main'":
+        fail("preview.yml deploy job must have if: github.ref == 'refs/heads/main'")
+    steps = [st for st in (deploy.get('steps') or []) if str(st.get('uses', '')).startswith('Azure/static-web-apps-deploy@')]
+    if len(steps) != 1 or (steps[0].get('with') or {}).get('deployment_environment') != 'preview':
+        fail('preview.yml must have exactly one SWA deploy step with the literal deployment_environment: preview')
+    # the only place user input may appear: the source checkout in the build job, as with.ref
+    ok_steps = [i for i, st in enumerate(build.get('steps') or [])
+                if str(st.get('uses', '')).startswith('actions/checkout@') and (st.get('with') or {}).get('ref') == '${{ inputs.source_ref }}']
+    if len(ok_steps) != 1:
+        fail('preview.yml build job must have exactly one checkout with ref: ${{ inputs.source_ref }}')
+    for p, v in strings({k: val for k, val in y.items() if k not in ('on', True)}):
+        if INPUT_REF.search(v):
+            allowed = len(ok_steps) == 1 and p == ('jobs', 'build', 'steps', ok_steps[0], 'with', 'ref') and v == '${{ inputs.source_ref }}'
+            if not allowed:
+                fail(f'preview.yml: input reference outside the source checkout ref at {"/".join(map(str, p))}: {v!r}')
     if bad == 0:
         print('ok   preview.yml rules')
     return bad
@@ -65,7 +95,7 @@ def preview_rules(d, wfs):
 
 def main(d):
     wfs = {}
-    for f in glob.glob(os.path.join(d, '*.yml')):
+    for f in sorted(glob.glob(os.path.join(d, '*.yml')) + glob.glob(os.path.join(d, '*.yaml'))):
         y = yaml.safe_load(open(f))
         wfs['./' + f.replace(os.sep, '/')] = y
     bad = 0
