@@ -70,7 +70,7 @@ export const featureGroups: FeatureGroup[] = [
       'Whitelist [sender domain] using drag & drop emails (with MS Outlook)',
       'Blacklist [sender address] using drag & drop emails (with MS Outlook)',
       'Reduce storage cost by redirecting multimedia messages (archived or hidden)',
-      '(Experimental) Lite DLP for MS Word, Excel, PowerPoint, PDF and scanned images (archived or hidden)',
+      '(Discontinued) Lite DLP for MS Word, Excel, PowerPoint, PDF and scanned images (archived or hidden)',
       'Accelerate http traffic with web cache',
     ],
   },
