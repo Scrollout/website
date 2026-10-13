@@ -2,14 +2,12 @@ name: Nightly full checks
 
 # The heavy suites, not a PR gate: every Playwright scope (Chromium desktop and mobile, Firefox, WebKit,
 # iPhone, Pixel, iPad, laptop, wide, with the design and contrast specs), Lighthouse over the whole sitemap
-# (4 runners) and the 7 security scanners. Runs on a schedule, by hand, and after every deploy (called from
-# deploy.yml). Fail-fast is off so one red scope never hides the others. On the default branch a failure
+# (4 runners) and the 7 security scanners. Runs on a schedule and by hand. Fail-fast is off so one red scope never hides the others. On the default branch a failure
 # opens or updates one issue; elsewhere the run just shows red.
 
 on:
   schedule:
     - cron: '30 3 * * *'
-  workflow_call:
   workflow_dispatch:
 
 permissions:

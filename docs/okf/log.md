@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-10-13
+* CI trimmed: `deploy.yml` no longer calls `nightly.yml` after every deploy (the `full` job is gone; the nightly suites run on schedule and by hand), so `nightly.yml` lost its `workflow_call` trigger; gate, deploy and live check unchanged ([CI checks](ci-checks.md)).
 * `scripts/test-check-workflow-perms.py`: 12 negative and positive tests for the workflow checker, run in the gate's first step ([CI checks](ci-checks.md)); the checker resolves called workflows by file name so it works on any directory.
 * Review fixes for `preview.yml`: the build job runs main's Dockerfile on the previewed ref as build context (no cache, no token); the checker parses YAML and allows `inputs` only in the source checkout `ref`, requires the literal `deployment_environment: preview` and the main-only `if`; the smoke check asserts noindex and the job compares the live build id before and after; `e2e` needs `container`; docs list the six workflows.
 * DR-002 (previews from `main` by dispatch) and [preview runbook](runbook-preview.md) added; `preview.yml` builds a `source_ref` read-only and deploys it to the SWA `preview` environment from `main`; `check-workflow-perms.py` enforces the rules; threat-model rows added; DR-001 decision 3 marked superseded.
