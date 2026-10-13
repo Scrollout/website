@@ -1053,7 +1053,7 @@ section.block > .sub {
 .site-header[data-hidden]:not(:has(:focus-visible)) { top: calc(-1 * var(--bar-h)); }
 
 .sidebar { transition: top 0.7s ease; }
-body:has(.site-header[data-hidden]:not(:has(:focus-visible))) .sidebar { top: 56px; } /* the bar is away, only the strip remains */
+html[data-folded] .sidebar { top: 56px; } /* the bar is away, only the strip remains */
 
 .bar { display: flex; align-items: center; gap: 16px; min-height: var(--bar-h); }
 .bar > * { transition: opacity 0.7s ease; }
@@ -1082,8 +1082,14 @@ body:has(.site-header[data-hidden]:not(:has(:focus-visible))) .sidebar { top: 56
 }
 .tab-icon { display: none; }
 
-.chapter { max-height: 0; overflow: hidden; opacity: 0; transition: max-height 0.5s ease, opacity 0.5s ease; }
-.site-header[data-chapter] .chapter { max-height: 44px; opacity: 1; }
+/* overlay under the bar, out of flow: opening it must not move the page, or the chapter it names could flip and close it again */
+.chapter {
+  position: absolute; top: 100%; left: 0; right: 0; overflow: hidden; opacity: 0; pointer-events: none;
+  background: var(--acrylic-tint); border-bottom: 1px solid var(--acrylic-stroke);
+  -webkit-backdrop-filter: blur(30px) saturate(125%); backdrop-filter: blur(30px) saturate(125%);
+  transition: opacity 0.5s ease;
+}
+.site-header[data-chapter] .chapter { opacity: 1; pointer-events: auto; }
 .chapter-in { display: flex; align-items: center; gap: 8px; height: 40px; font-size: 0.875rem; white-space: nowrap; }
 .roll { position: relative; flex: 1; min-width: 0; height: 1.5em; overflow: hidden; font-weight: 600; }
 .roll > span { position: absolute; left: 0; right: 0; top: 0; overflow: hidden; text-overflow: ellipsis; }

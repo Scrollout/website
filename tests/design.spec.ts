@@ -156,8 +156,26 @@ test('header: elevates, folds away on scroll down while the chapter strip rolls,
   await page.evaluate(() => window.scrollBy(0, -150));
   await expect(h).not.toHaveAttribute('data-hidden', '');
   await expect(h.locator('.brand')).toHaveCSS('opacity', '1', { timeout: 3000 });
+});
+
+test('header: Tab brings a folded header back (bar, brand and mobile tab bar), and the docs sidebar follows it', async ({ page }) => {
+  await page.goto('/deploy/install');
+  const h = page.locator('.site-header');
+  const vp = page.viewportSize()!;
+  const sidebar = page.locator('.sidebar');
+  const sticky = vp.width > 800 && (await sidebar.evaluate((e) => getComputedStyle(e).position)) === 'sticky';
+  const top = () => sidebar.evaluate((e) => getComputedStyle(e).top);
+  const shownTop = sticky ? await top() : '';
+  await page.evaluate(() => window.scrollTo({ top: 900, behavior: 'instant' }));
+  await expect(h).toHaveAttribute('data-hidden', '');
+  await expect(h.locator('.brand')).toHaveCSS('opacity', '0', { timeout: 3000 }); // folded away first
+  if (vp.width <= 800) await expect(page.locator('#site-nav')).toHaveCSS('opacity', '0', { timeout: 3000 });
+  if (sticky) await expect.poll(top, { timeout: 3000 }).toBe('56px'); // sidebar moved up with the folded header
   await page.keyboard.press('Tab');
-  await expect(h).not.toHaveAttribute('data-hidden', '');
+  await expect(h.locator('.brand')).toHaveCSS('opacity', '1', { timeout: 3000 });
+  await expect(h.locator('.brand')).toBeVisible();
+  if (vp.width <= 800) await expect(page.locator('#site-nav')).toHaveCSS('opacity', '1', { timeout: 3000 });
+  if (sticky) await expect.poll(top, { timeout: 3000 }).toBe(shownTop); // and back down while focus is in the header
 });
 
 test('secondary menu: only the current section, flat, no group titles; none on project pages', async ({ page }) => {

@@ -116,6 +116,28 @@ test('unknown URL returns the 404 page', async ({ page }) => {
   await expect(page.locator('h1')).toHaveText('Page not found');
 });
 
+test('chapter strip opens once while scrolling slowly past the first heading, no open/close flicker', async ({ page }) => {
+  await page.goto('/deploy/install');
+  const y0 = await page.locator('main h2').first().evaluate((e) => Math.max(0, e.getBoundingClientRect().top + scrollY - 160));
+  await page.evaluate((y) => scrollTo({ top: Math.max(0, y - 200), behavior: 'instant' }), y0);
+  const changes = await page.evaluate(async (y) => {
+    const header = document.querySelector('.site-header')!;
+    const h2y = () => document.querySelector('main h2')!.getBoundingClientRect().top + scrollY;
+    const before = h2y();
+    let n = 0;
+    new MutationObserver((m) => (n += m.filter((r) => r.attributeName === 'data-chapter').length)).observe(header, { attributes: true });
+    for (let top = y - 200; top <= y + 300; top += 3) {
+      scrollTo({ top, behavior: 'instant' });
+      await new Promise((r) => setTimeout(r, 40));
+    }
+    await new Promise((r) => setTimeout(r, 300));
+    return { n, open: header.hasAttribute('data-chapter'), shift: h2y() - before };
+  }, y0);
+  expect(changes.open).toBe(true);
+  expect(changes.shift, 'opening the strip must not move the page').toBe(0);
+  expect(changes.n, 'data-chapter changes').toBeLessThanOrEqual(1);
+});
+
 test('keyboard: skip link first, focus is visible', async ({ page }) => {
   await page.goto('/');
   await page.keyboard.press('Tab');

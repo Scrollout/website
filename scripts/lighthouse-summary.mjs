@@ -35,6 +35,8 @@ for (const preset of ['mobile', 'desktop']) {
       `| ${Math.round(a['total-blocking-time'].numericValue)} ms | ${kb(rs.total ?? 0)} KB | ${kb(rs.script ?? 0)} KB |\n`;
   }
 }
+const notes = join(dir, 'notes.txt');
+if (existsSync(notes)) md += `\n## Notes\n\n${readFileSync(notes, 'utf8').trim().split('\n').map((l) => `- ${l}`).join('\n')}\n`;
 const out = process.env.GITHUB_STEP_SUMMARY;
 if (out) appendFileSync(out, md);
 else writeFileSync(join(dir, 'summary.md'), md);

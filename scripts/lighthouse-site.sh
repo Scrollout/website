@@ -39,13 +39,21 @@ run_preset() {
       bad=$(sed 's/\x1b\[[0-9;]*m//g' "$dir1/assert.log" 2>/dev/null | awk -v b="$base" '
         /result\(s\) for / { u=$0; sub(/.*result\(s\) for /, "", u); sub(/ :.*/, "", u); sub("^" b, "", u) }
         /✘/ && u != "" { print u; u="" }' | sort -u)
-      [ -n "$bad" ] || bad=$list
+      # a failure log naming fewer pages than it has failing-page headers means the parser missed some: repeat the whole shard
+      nbad=$(echo "$bad" | grep -c .)
+      nfail=$(sed 's/\x1b\[[0-9;]*m//g' "$dir1/assert.log" 2>/dev/null | grep -c 'result(s) for ')
+      { [ -n "$bad" ] && [ "$nbad" -ge "$nfail" ]; } || bad=$list
       echo "shard $preset/$s missed a budget on 1 run, confirming with 3 runs:" $bad
       shard "$preset" "$cfg" "$s" 3 $bad; echo $? > "$LH_OUT/.work/$preset-$s.rc"
-      # the 3-run results replace the 1-run ones for the repeated pages
-      for p in $bad; do
-        for j in $(grep -l "\"requestedUrl\": \"$base$p\"," "$dir1"/.lighthouseci/lhr-*.json 2>/dev/null); do rm -f "$j" "${j%.json}.html"; done
-      done ) &
+      # the 3-run results replace the 1-run ones for the repeated pages, but only if the repeat produced results
+      if ls "$LH_OUT/.work/$preset-$s-r3"/.lighthouseci/lhr-*.json >/dev/null 2>&1; then
+        for p in $bad; do
+          for j in $(grep -l "\"requestedUrl\": \"$base$p\"," "$dir1"/.lighthouseci/lhr-*.json 2>/dev/null); do rm -f "$j" "${j%.json}.html"; done
+        done
+      else
+        msg="$preset shard $s: the 3-run repeat produced no results, the 1-run results are kept for:$(printf ' %s' $bad)"
+        echo "$msg"; echo "$msg" >> "$LH_OUT/notes.txt"
+      fi ) &
   done
   wait
   for s in $(seq "$LH_SHARDS"); do

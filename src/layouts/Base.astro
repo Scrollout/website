@@ -100,7 +100,13 @@ const isActive = (href: string) =>
       let lastY = window.scrollY;
       let current = '';
       let ticking = false;
-      const showHeader = () => header?.removeAttribute('data-hidden');
+      // mirrors "header folded away and no focus inside it" for CSS that cannot nest :has() (the docs sidebar)
+      const syncFolded = () =>
+        document.documentElement.toggleAttribute('data-folded', !!header?.hasAttribute('data-hidden') && !header.querySelector(':focus-visible'));
+      const showHeader = () => {
+        header?.removeAttribute('data-hidden');
+        syncFolded();
+      };
       const setChapter = (text: string, down: boolean) => {
         if (!roll || text === current) return;
         current = text;
@@ -119,6 +125,7 @@ const isActive = (href: string) =>
         header?.toggleAttribute('data-elevated', y > 8);
         if (y < 120 || y < lastY - 4) showHeader();
         else if (y > lastY + 8) header?.setAttribute('data-hidden', '');
+        syncFolded();
         const line = 160; // a chapter counts once its heading is within this many px of the top
         // at the very bottom the last chapter counts as current even if it cannot reach the line
         const atEnd = y + window.innerHeight >= document.documentElement.scrollHeight - 2;
@@ -129,6 +136,8 @@ const isActive = (href: string) =>
         ticking = false;
       };
       window.addEventListener('scroll', () => ticking || ((ticking = true), requestAnimationFrame(onScroll)), { passive: true });
+      header?.addEventListener('focusin', syncFolded);
+      header?.addEventListener('focusout', () => setTimeout(syncFolded));
       document.addEventListener('keydown', (e) => e.key === 'Tab' && showHeader());
       onScroll();
       document.querySelector('.sidebar a[aria-current="page"]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
