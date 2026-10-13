@@ -2,8 +2,8 @@
 # Needs `make install run`. Reports: reports/e2e/<scope>.json, summary in $GITHUB_STEP_SUMMARY.
 E2E_SCOPES ?= desktop mobile firefox webkit iphone pixel ipad laptop wide
 E2E_WORKERS ?= 2
-# 9 scopes x 1.3 CPUs fit 12 cores; lower E2E_CPUS on a smaller machine
-E2E_CPUS ?= 1.3
+# 9 scopes x 1.3 CPUs fit 12 cores; default is min(1.3, CPUs) so a 1-CPU host works; override E2E_CPUS to tune
+E2E_CPUS ?= $(shell n=$$(nproc 2>/dev/null || echo 1); awk -v n=$$n 'BEGIN{print (n<1.3?n:1.3)}')
 E2E_SUMMARY ?= $(or $(GITHUB_STEP_SUMMARY),reports/e2e/summary.md)
 
 .PHONY: e2e-parallel e2e-scope-%
