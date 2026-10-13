@@ -44,4 +44,4 @@ Install them in `/etc/spamassassin/`.
 | `05_scrolloutf1_rbl.cf` | Reputation for sender (client) IP addresses. | blacklist and whitelist | `reputation-ip.rbl.scrolloutf1.com` |
 | `06_scrolloutf1_uribl.cf` | Reputation for name servers (names and IPs), domains and IP addresses found in URIs. | blacklist only | `reputation-ns.rbl.scrolloutf1.com`, `reputation-domain.rbl.scrolloutf1.com`, `reputation-ip.rbl.scrolloutf1.com` |
 
-<!-- TODO(confirm): the .cf download links at the bottom of the archived RBL page were attachments and were not captured. Provide the three files so they can be served from /public/rbl/. -->
+The three files are currently unavailable for download.
