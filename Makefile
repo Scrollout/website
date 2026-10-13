@@ -2,7 +2,7 @@ SITE_IMAGE ?= scrollout-site
 SITE_NAME  ?= scrollout-site
 SITE_PORT  ?= 4321
 
-PW_VERSION ?= 1.49.1
+PW_VERSION ?= 1.64.0
 
 .PHONY: harden-check help install dev build check docker-build run stop logs test e2e shots clean
 
