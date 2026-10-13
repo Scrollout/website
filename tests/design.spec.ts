@@ -206,3 +206,38 @@ test('secondary menu: only the current section, flat, no group titles; none on p
     await expect(page.locator('.sidebar'), p).toHaveCount(0);
   }
 });
+
+// #42: no half-empty cards, nothing clipped in the pill menu, wide tables and code scroll instead of squeezing.
+test('download: the card is filled across its width (no half-empty content card)', async ({ page }) => {
+  await page.goto('/download');
+  const vp = page.viewportSize()!;
+  if (vp.width <= 800) return; // stacked on phones, a full-width column fills the card
+  const r = await page.evaluate(() => {
+    const card = document.querySelector('.prose')!.getBoundingClientRect();
+    const right = Math.max(...[...document.querySelectorAll('.prose p, .prose li, .prose h2, .prose .btn')].map((e) => e.getBoundingClientRect().right));
+    return { fill: (right - card.left) / card.width };
+  });
+  expect(r.fill).toBeGreaterThan(0.85);
+});
+
+test('mobile: the secondary menu wraps, no pill is clipped', async ({ page }) => {
+  await page.goto('/deploy/install');
+  if (page.viewportSize()!.width > 800) return;
+  const clipped = await page.evaluate(() => {
+    const vw = document.documentElement.clientWidth;
+    const s = document.querySelector<HTMLElement>('.sidebar')!;
+    return { scroll: s.scrollWidth - s.clientWidth, out: [...s.querySelectorAll('a')].filter((a) => a.getBoundingClientRect().right > vw).length };
+  });
+  expect(clipped).toEqual({ scroll: 0, out: 0 });
+});
+
+test('tables and code blocks scroll sideways instead of overflowing the page', async ({ page }) => {
+  await page.goto('/deploy/install');
+  const r = await page.evaluate(() => ({
+    over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    ox: [...document.querySelectorAll<HTMLElement>('main pre, main table, main .table-wrap')].map((e) => getComputedStyle(e).overflowX),
+  }));
+  expect(r.over).toBeLessThanOrEqual(0);
+  expect(r.ox.length).toBeGreaterThan(0);
+  for (const o of r.ox) expect(['auto', 'scroll', 'visible']).toContain(o);
+});
