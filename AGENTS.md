@@ -2,6 +2,8 @@
 
 Instructions for every AI assistant and person working here. Vendor files (`CLAUDE.md`, ...) only point to this file.
 
+Project profile: [.agents/project.md](.agents/project.md)
+
 ## Constitution
 Read [the principles](docs/okf/constitution/principles.md) before any task, and the [doc rules](docs/okf/constitution/doc-rules.md) before editing docs.
 

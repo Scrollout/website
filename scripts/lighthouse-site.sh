@@ -5,7 +5,7 @@
 # Env: LH_PORT LH_OUT LH_SHARDS LH_CPUS LH_TIMEOUT PW_VERSION LHCI LH_PAGES (optional, overrides the sitemap)
 set -u
 : "${LH_PORT:=4322}" "${LH_OUT:=reports/lighthouse}" "${LH_SHARDS:=4}" "${LH_CPUS:=2}" "${LH_TIMEOUT:=300}"
-: "${PW_VERSION:=1.49.1}" "${LHCI:=@lhci/cli@0.14.0}"
+: "${PW_VERSION:=1.64.0}" "${LHCI:=@lhci/cli@0.14.0}"
 base="http://localhost:$LH_PORT"
 img="mcr.microsoft.com/playwright:v$PW_VERSION-noble"
 

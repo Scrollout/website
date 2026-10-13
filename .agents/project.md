@@ -1,0 +1,77 @@
+# Project profile
+
+Read by every role agent, `/decide` and the operator/peer skills. Links instead of copies; unknowns are `TODO`.
+
+## Summary
+Personal static website for Scroll Out F1 (Astro 7, Node >=22.12, nginx container, no third parties). Repo `mariusgologan/website` (private). Hosted on a free Azure Static Web App (`sof1-website-webApp-01`, RG `sof1-website-rg-01`), custom domains `scrollout.net` and `www.scrolloutf1.com`. Owner: Marius Gologan. Structure: [architecture](/docs/okf/architecture.md).
+
+## Principles
+[docs/okf/constitution/principles.md](/docs/okf/constitution/principles.md), doc rules in the same folder.
+
+## Branches and merge rules
+- Default branch: `main` (GitHub; still the old React site, tag `v1.0.0`). Base/integration branch: `redesign/astro` (the rewrite; not pushed yet, becomes a PR to `main`). Topic branches `wt/<name>` merge into the base. Never work on either directly.
+- Merge into the base: `--no-ff` only, one branch at a time, after merging the base into the topic branch, with a green run on that merge commit; verify tree equality (`git rev-parse HEAD^{tree} <branch>^{tree}`). Heavy runs are local (see CI); there is no push per topic branch.
+- After merge: remove the worktree and delete the branch locally (and on the remote if it was ever pushed). Container-written files are root-owned: `docker run --rm -v /home/marius/website-wt:/wt alpine rm -rf /wt/<name>`, then `git worktree prune`.
+- Release path ([DR-001](/docs/okf/decisions/dr-001-release.md)): push `redesign/astro`, open a PR to `main` (PR runs the test job only), merge `main` into it, green CI, `merge --no-ff`, verify tree. Pushing and merging to `main` are owner-triggered only; the owner asked on 2026-10-13 to open the PR, merging it is the owner's call.
+- Protected branches / hooks: TODO (DR-001: unverified whether rulesets work on a private repo on this plan). No repo git hooks (no `.githooks`). Never bypass hooks.
+
+## Worktree convention
+- Create: `git worktree add /home/marius/website-wt/<name> -b wt/<name> redesign/astro` (from the repo `/home/marius/website`).
+- Location and naming: `/home/marius/website-wt/<name>`, branch `wt/<name>`.
+- Setup: none by default; `node_modules` is not needed on the host, tests run in containers. Per-worker env names so containers and ports do not collide: `SITE_NAME`, `SITE_PORT`, `LH_PORT`, `SITE_IMAGE` (main site 4321, workers 4331-4353), see [build and CI](/docs/okf/build-and-ci.md).
+
+## Build and test entry points
+- Full run: Makefile in containers, e.g. `make docker-build run test harden-check e2e-parallel scan lighthouse-ci` (`e2e-parallel` = 9 scopes). Also `make deps`, `make live-check`.
+- Targeted run: a single target with the worker env, e.g. `make run test SITE_NAME=site-ui SITE_PORT=4334`.
+- Docs check: `node /home/marius/orbit/scripts/validate-okf.mjs --root .`
+- Generated/copies reviewers skip: TODO (build output `dist/`, review sources).
+- Details: [build and CI](/docs/okf/build-and-ci.md), [CI checks](/docs/okf/ci-checks.md), [deps](/docs/okf/deps.md), [live check](/docs/okf/live-check.md).
+
+## CI
+- System: GitHub Actions. `.github/workflows/deploy.yml`: test job on PR and push to `main`; deploy job only on push to `main` (OIDC managed identity `sof1-website-uami-01` to the SWA). Weekly `.github/workflows/deps.yml`.
+- Is CI the only full run? No. Heavy checks run locally in containers via the Makefile; CI re-runs the tests on the PR/merge.
+- Runner limits: only ONE heavy run at a time on the host (shared machine); distinct `SITE_PORT`/`LH_PORT` per worker.
+
+## Review trailer
+- Format: `Reviewed-By: <who> - <pointer>` on the merge commit, or `Reviewed-By: PM - <reason>` when there was no review. Key follows the orbit example profile (`templates/project.example.md`).
+- It must share the last paragraph with `Co-Authored-By` (no blank line between them).
+- Check: `git log -1 --format='%(trailers:key=Reviewed-By,valueonly)'`
+- Who may waive it: the owner.
+- Commit trailers: `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` and `Claude-Session: https://claude.ai/code/session_01VArq8Xf6d74D7jbmWSp8Zi`. PR bodies end with `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
+
+## Issues
+- Tracker: GitHub issues via `gh`. Who opens/closes: PM/operator; workers never.
+- Labels: `type:feature` `type:bug` `type:content` `type:security` `type:chore`; `area:ci` `area:site` `area:container` `area:azure` `area:tests`; `prio:high` `prio:normal`; `status:blocked`. Every issue gets at least one type label.
+- Issue types: TODO (not defined for this repo).
+- Milestones: M1 done; M2 Container/tests/CI-CD; M3 Security and quality fixes; M4 Content refresh; M5 Go live; M6 Navigation/forms/polish. Plans: [roadmap](/docs/okf/roadmap/index.md). Moving an issue is a carry, with a comment.
+- What gets an issue: every review finding, red run, carried or deferred item.
+- Commit wording: `Fixes #n` only when the commit fully closes the issue, else `Refs #n`.
+
+## Releases
+- Per [DR-001](/docs/okf/decisions/dr-001-release.md) and the [runbook](/docs/okf/runbook-release-rollback.md): `v2.0.0` tag on the merge commit on `main`, only after the live-check and post-deploy checklist pass on both domains. `v1.0.0` is the old React site; `v0.<n>.0` is the doc-bundle convention. Never move a tag; a fix is `v2.0.1`.
+- Version files to bump: TODO (check `package.json`).
+- Who: the owning session, after the owner's go. Push, merge and tag are owner-triggered.
+
+## Docs
+- Entry point: [docs/okf/index.md](/docs/okf/index.md); rules: [doc-rules](/docs/okf/constitution/doc-rules.md). Update docs in the same commit as the behaviour. This profile lives outside the bundle.
+
+## OKF docs
+- Bundle `docs/okf`, config `.agents/okf.json`. Check: `node /home/marius/orbit/scripts/validate-okf.mjs --root .`
+
+## Decision records
+- Index: [docs/okf/decisions/index.md](/docs/okf/decisions/index.md). Format: OKF doc, type `Decision`, `DR-<nnn>` title, status `draft`/`stable`.
+
+## Security
+- Security-sensitive paths: `.github/workflows/*`, `public/staticwebapp.config.json`, `nginx.conf`, `Dockerfile`, `make/scan.mk`, `make/deps.mk`, `make/deps/accepted.json`, `scripts/live-check.sh`, anything touching the CSP/headers, the OIDC/federated credential or the SWA deployment token.
+- Threat model: [docs/okf/decisions/threat-model.md](/docs/okf/decisions/threat-model.md).
+- Production-like environment: the live domains and the Azure subscription; owner-triggered only. The owner removed the RG lock `sof1-website-rg-01` on 2026-10-13; restoring it is the owner's call.
+- One-way doors: push/merge to `main` (deploys to two live domains), tags/releases, Azure identity/credential/lock changes, deleting the SWA token.
+
+## Non-negotiable rules
+- Nothing is pushed without the owner asking. The PR for `redesign/astro` runs tests only.
+- Stay purely static, no third parties. No published email address (a test enforces it).
+- The Static Web App stays linked to its Azure DevOps repo.
+- `~/farest` is read-only reference; never touch it.
+- The operator never edits code; every change goes to a per-task worker.
+- Never print the SWA deployment token; `SWA_CLI_DEPLOYMENT_TOKEN` only via env.
+- Neutral grey theme: no glows, waves or mouse effects.
