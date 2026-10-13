@@ -14,7 +14,7 @@ generated: { by: claude-code/sonnet-5.5, at: 2026-10-13T12:00:00Z }
 - **Checks and CI run:** e2e-parallel scopes, Lighthouse sharding and budgets, the CI workflow and latest run numbers: [CI checks](ci-checks.md).
 - **Dependencies:** `make deps`, weekly in `deps.yml`: [dependency report](deps.md).
 - **Azure auth:** OIDC, managed identity `sof1-website-uami-01`, federated credential for `refs/heads/main`, custom role limited to the Static Web App. No stored secrets.
-- **Previews:** the PR check is `test` from `pr.yml` (green only if the `ci.yml` gate is); no Azure access or `id-token` on pull requests. Previews: see DR-002 (pending owner go); manual flow in [architecture](architecture.md#preview-deploy).
+- **Previews:** the PR check is `test` from `pr.yml` (green only if the `ci.yml` gate is); no Azure access or `id-token` on pull requests. Previews: `preview.yml`, dispatch only from `main` ([DR-002](decisions/dr-002-previews.md), [runbook](runbook-preview.md)); the AZURE_* values are repo variables shared with `deploy.yml`.
 - **Releases:** tags on `main`; `v1.0.0` marks the old React site.
 - **Worktrees:** one per stream under `../website-wt/<stream>` on branch `wt/<stream>`, cut from `redesign/astro`. Give each its own container and ports so runs never collide:
 

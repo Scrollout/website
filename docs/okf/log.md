@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-10-13
+* DR-002 (previews from `main` by dispatch) and [preview runbook](runbook-preview.md) added; `preview.yml` builds a `source_ref` read-only and deploys it to the SWA `preview` environment from `main`; `check-workflow-perms.py` enforces the rules; threat-model rows added; DR-001 decision 3 marked superseded.
 * Preview job removed from the PR workflow (the `environment:preview` credential is deleted; no `id-token` or write permissions on pull requests); `pr.yml` keeps the `ci` call and the check `test`; previews wait for DR-002. `.agents/project.md` brought up to date (default branch `main` with the new site, RG delete lock in place).
 * `pr.yml` reports the PR check under the name `test` again (aggregate of the called gate); the preview comment is also updated when the deploy fails.
 * Review fixes for the preview deploy: it moved out of `ci.yml` (whose called-workflow permissions broke `deploy.yml`) into `pr.yml`, which runs the gate and then the preview; `PREVIEW_DEPLOY` is read from the `preview` environment in the first step; `scripts/check-workflow-perms.py` runs in the gate to catch permission mismatches between callers and called workflows.
