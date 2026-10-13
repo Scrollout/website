@@ -96,8 +96,9 @@ def preview_rules(d, wfs):
 def main(d):
     wfs = {}
     for f in sorted(glob.glob(os.path.join(d, '*.yml')) + glob.glob(os.path.join(d, '*.yaml'))):
-        y = yaml.safe_load(open(f))
-        wfs['./' + f.replace(os.sep, '/')] = y
+        with open(f) as fh:
+            y = yaml.safe_load(fh)
+        wfs['./.github/workflows/' + os.path.basename(f)] = y  # keyed as a caller writes `uses:`, whatever dir is scanned
     bad = 0
     for name, y in sorted(wfs.items()):
         top = y.get('permissions')

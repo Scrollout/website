@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-10-13
+* `scripts/test-check-workflow-perms.py`: 12 negative and positive tests for the workflow checker, run in the gate's first step ([CI checks](ci-checks.md)); the checker resolves called workflows by file name so it works on any directory.
 * Review fixes for `preview.yml`: the build job runs main's Dockerfile on the previewed ref as build context (no cache, no token); the checker parses YAML and allows `inputs` only in the source checkout `ref`, requires the literal `deployment_environment: preview` and the main-only `if`; the smoke check asserts noindex and the job compares the live build id before and after; `e2e` needs `container`; docs list the six workflows.
 * DR-002 (previews from `main` by dispatch) and [preview runbook](runbook-preview.md) added; `preview.yml` builds a `source_ref` read-only and deploys it to the SWA `preview` environment from `main`; `check-workflow-perms.py` enforces the rules; threat-model rows added; DR-001 decision 3 marked superseded.
 * Preview job removed from the PR workflow (the `environment:preview` credential is deleted; no `id-token` or write permissions on pull requests); `pr.yml` keeps the `ci` call and the check `test`; previews wait for DR-002. `.agents/project.md` brought up to date (default branch `main` with the new site, RG delete lock in place).

@@ -37,6 +37,7 @@ jobs:
         run: |
           python3 -c 'import yaml' 2>/dev/null || sudo apt-get install -y -qq python3-yaml > /dev/null
           python3 scripts/check-workflow-perms.py
+          python3 scripts/test-check-workflow-perms.py
 
       - name: Build and start the hardened container
         run: make run
