@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { pages } from './pages';
 
 // Reduced motion: no transitions, no drifting orbs behind the blurred panels. Software-rendered WebKit under the
@@ -134,32 +134,42 @@ test('mobile: main navigation is a bottom tab bar with icons, thumb-sized, hides
   await expect(nav.locator('a[aria-current=page]')).toHaveCount(1);
 });
 
+// Folding needs a scroll event, then a frame, then a transition. Software-rendered, the blurred acrylic surfaces at 2x (iPad) cost seconds per
+// frame once the CPU is shared (the first frames most of all), so wait for them before the first scroll and give the assertions room.
+// (Do not inject `backdrop-filter: none` to speed this up: it crashes the renderer.)
+const SLOW = 20000;
+const settled = (page: Page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+
 test('header: elevates, folds away on scroll down while the chapter strip rolls, returns on scroll up', async ({ page }) => {
+  test.setTimeout(90000);
   await page.goto('/deploy/install');
+  await settled(page);
   const h = page.locator('.site-header');
   const chapters = await page.locator('main h2').allTextContents();
   expect(chapters.length).toBeGreaterThan(1);
   await expect(h).not.toHaveAttribute('data-elevated', '');
-  await page.evaluate(() => window.scrollTo(0, 700));
-  await expect(h).toHaveAttribute('data-elevated', '');
-  await expect(h).toHaveAttribute('data-hidden', '');
-  await expect(h.locator('.brand')).toHaveCSS('opacity', '0', { timeout: 3000 });
+  await page.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' }));
+  await expect(h).toHaveAttribute('data-elevated', '', { timeout: SLOW });
+  await expect(h).toHaveAttribute('data-hidden', '', { timeout: SLOW });
+  await expect(h.locator('.brand')).toHaveCSS('opacity', '0', { timeout: SLOW });
   // the strip appears once a chapter is in view
-  await page.locator('main h2').first().evaluate((e) => e.scrollIntoView());
-  await expect(h.locator('.chapter')).toHaveCSS('opacity', '1', { timeout: 3000 });
-  await expect(h.locator('.roll span:not([class^=out])')).toHaveText(chapters[0].trim(), { timeout: 3000 });
+  await page.locator('main h2').first().evaluate((e) => e.scrollIntoView({ behavior: 'instant' }));
+  await expect(h.locator('.chapter')).toHaveCSS('opacity', '1', { timeout: SLOW });
+  await expect(h.locator('.roll span:not([class^=out])')).toHaveText(chapters[0].trim(), { timeout: SLOW });
   // scrolling to a chapter makes the strip name it
   const target = chapters[chapters.length - 1].trim();
-  await page.locator('main h2', { hasText: target }).last().evaluate((e) => e.scrollIntoView());
-  await expect(h.locator('.roll span:not([class^=out])')).toHaveText(target, { timeout: 3000 });
+  await page.locator('main h2', { hasText: target }).last().evaluate((e) => e.scrollIntoView({ behavior: 'instant' }));
+  await expect(h.locator('.roll span:not([class^=out])')).toHaveText(target, { timeout: SLOW });
   await expect(h.locator('.chapter-page, .chapter-sep'), 'strip shows the section only, no path').toHaveCount(0);
-  await page.evaluate(() => window.scrollBy(0, -150));
-  await expect(h).not.toHaveAttribute('data-hidden', '');
-  await expect(h.locator('.brand')).toHaveCSS('opacity', '1', { timeout: 3000 });
+  await page.evaluate(() => window.scrollBy({ top: -150, behavior: 'instant' }));
+  await expect(h).not.toHaveAttribute('data-hidden', '', { timeout: SLOW });
+  await expect(h.locator('.brand')).toHaveCSS('opacity', '1', { timeout: SLOW });
 });
 
 test('header: Tab brings a folded header back (bar, brand and mobile tab bar), and the docs sidebar follows it', async ({ page }) => {
+  test.setTimeout(90000);
   await page.goto('/deploy/install');
+  await settled(page);
   const h = page.locator('.site-header');
   const vp = page.viewportSize()!;
   const sidebar = page.locator('.sidebar');
@@ -167,15 +177,15 @@ test('header: Tab brings a folded header back (bar, brand and mobile tab bar), a
   const top = () => sidebar.evaluate((e) => getComputedStyle(e).top);
   const shownTop = sticky ? await top() : '';
   await page.evaluate(() => window.scrollTo({ top: 900, behavior: 'instant' }));
-  await expect(h).toHaveAttribute('data-hidden', '');
-  await expect(h.locator('.brand')).toHaveCSS('opacity', '0', { timeout: 3000 }); // folded away first
-  if (vp.width <= 800) await expect(page.locator('#site-nav')).toHaveCSS('opacity', '0', { timeout: 3000 });
-  if (sticky) await expect.poll(top, { timeout: 3000 }).toBe('56px'); // sidebar moved up with the folded header
+  await expect(h).toHaveAttribute('data-hidden', '', { timeout: SLOW });
+  await expect(h.locator('.brand')).toHaveCSS('opacity', '0', { timeout: SLOW }); // folded away first
+  if (vp.width <= 800) await expect(page.locator('#site-nav')).toHaveCSS('opacity', '0', { timeout: SLOW });
+  if (sticky) await expect.poll(top, { timeout: SLOW }).toBe('56px'); // sidebar moved up with the folded header
   await page.keyboard.press('Tab');
-  await expect(h.locator('.brand')).toHaveCSS('opacity', '1', { timeout: 3000 });
-  await expect(h.locator('.brand')).toBeVisible();
-  if (vp.width <= 800) await expect(page.locator('#site-nav')).toHaveCSS('opacity', '1', { timeout: 3000 });
-  if (sticky) await expect.poll(top, { timeout: 3000 }).toBe(shownTop); // and back down while focus is in the header
+  await expect(h.locator('.brand')).toHaveCSS('opacity', '1', { timeout: SLOW });
+  await expect(h.locator('.brand')).toBeVisible({ timeout: SLOW });
+  if (vp.width <= 800) await expect(page.locator('#site-nav')).toHaveCSS('opacity', '1', { timeout: SLOW });
+  if (sticky) await expect.poll(top, { timeout: SLOW }).toBe(shownTop); // and back down while focus is in the header
 });
 
 test('secondary menu: only the current section, flat, no group titles; none on project pages', async ({ page }) => {
