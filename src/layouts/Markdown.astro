@@ -1,0 +1,10 @@
+---
+import Doc from './Doc.astro';
+import MailForm from '../components/MailForm.astro';
+const { frontmatter } = Astro.props;
+---
+
+<Doc title={frontmatter.title} description={frontmatter.description} lead={frontmatter.lead}>
+  <slot />
+  {frontmatter.form && <MailForm kind={frontmatter.form} />}
+</Doc>

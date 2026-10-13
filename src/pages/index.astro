@@ -1,0 +1,143 @@
+---
+import Base from '../layouts/Base.astro';
+import { featureGroups, countries, requirements } from '../data/features';
+import { links } from '../data/nav';
+---
+
+<Base title="Email Gateway" description="Free email gateway and antispam service that protects Exchange, Postfix, Exim and any other email server. Ready within 30 minutes.">
+  <div class="wrap">
+    <section class="hero">
+      <div class="hero-copy">
+      <h1>Its value is simplicity.</h1>
+      <p>
+        Built to meet common practical requirements, Scrollout F1 is ready within 30 minutes. Anti-spam and
+        anti-virus protection for all your existing email servers: Microsoft Exchange, Lotus Domino, Postfix,
+        Exim, Qmail and more.
+      </p>
+      <div class="btn-row">
+        <a class="btn" href="/download">Download the ISO</a>
+        <a class="btn secondary" href="/deploy/install">Install guide</a>
+        <a class="btn secondary" href={links.vbspam} rel="noopener">VBSpam results</a>
+      </div>
+      </div>
+      <figure class="hero-shot">
+        <img
+          src="/img/ui-update.webp"
+          srcset="/img/ui-update-480.webp 480w, /img/ui-update.webp 960w"
+          sizes="(max-width: 900px) calc(100vw - 32px), 540px"
+          alt="The Scrollout F1 web interface"
+          width="960"
+          height="611"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </figure>
+    </section>
+
+    <dl class="stats">
+      <div><dt>2,000+</dt><dd>active installations</dd></div>
+      <div><dt>90+</dt><dd>countries</dd></div>
+      <div><dt>30 min</dt><dd>to a working gateway</dd></div>
+      <div><dt>$0</dt><dd>to implement and maintain</dd></div>
+    </dl>
+
+    <section class="block">
+      <h2>Why Scrollout F1</h2>
+      <div class="cards three">
+        <div class="card">
+          <h3>Made for admins, not specialists</h3>
+          <p>Designed for Linux &amp; Windows administrators without advanced email security experience. Its goal is to be as simple as possible.</p>
+        </div>
+        <div class="card">
+          <h3>Two steps to start</h3>
+          <p>Set the network connection, then list your domains and their email servers. That is the whole <a href="/deploy/configure">basic configuration</a>.</p>
+        </div>
+        <div class="card">
+          <h3>Multilayer, already adjusted</h3>
+          <p>Built-in security levels make adjustment effort equal to a car radio.</p>
+        </div>
+        <div class="card">
+          <h3>No migration, no cost</h3>
+          <p>An independent and affordable email security solution with no migration requirements and no cost for implementation and post-maintenance.</p>
+        </div>
+        <div class="card">
+          <h3>No limits</h3>
+          <p>Protect unlimited domain names and email servers under one roof.</p>
+        </div>
+        <div class="card">
+          <h3>Open source, always improving</h3>
+          <p>Powerful, flexible and scalable open source tools with an additional set of rules &amp; filters, improved continuously through automatic updates. See the <a href="/credits">credits</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="split">
+        <div>
+          <h2>Independently tested</h2>
+          <p>Scrollout F1 takes part in the Virus Bulletin VBSpam email security comparative tests. Virus Bulletin publishes the results of the last ten tests.</p>
+          <a class="btn secondary" href={links.vbspam} rel="noopener">View VBSpam results</a>
+        </div>
+        <a class="badge" href={links.vbspam} rel="noopener"><img src="/img/vbspam.webp" alt="VBSpam verified badge" width="86" height="129" loading="lazy" decoding="async" /></a>
+      </div>
+    </section>
+
+    <section class="block" id="features">
+      <h2>Most features are automated</h2>
+      <p class="sub">Everything below is built in. Nothing to bolt on.</p>
+      {
+        featureGroups.map((g) => (
+          <div class="feature-group">
+            <h3>{g.title}</h3>
+            <ul>{g.items.map((i) => <li>{i}</li>)}</ul>
+          </div>
+        ))
+      }
+    </section>
+
+    <section class="block" id="requirements">
+      <h2>Requirements</h2>
+      <p class="sub">Available as 64bit: ISO image, or install from scratch. An Internet connection is required during installation.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th></th><th>Minimum</th><th>Up to 15,000 msg/day</th></tr></thead>
+          <tbody>
+            {
+              requirements.map((r) => (
+                <tr><th scope="row">{r.name}</th><td>{r.small}</td><td>{r.large}</td></tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Considerations for multiple domains:</strong></p>
+      <ul>
+        <li>High I/O storage drive (SSD or RAID5).</li>
+        <li>Different outgoing IP addresses per sender domain (separate reputation between senders).</li>
+      </ul>
+    </section>
+
+    <section class="block">
+      <h2>Helping in 90+ countries</h2>
+      <p class="sub">2,000+ currently active installations protect tens of thousands of domains in:</p>
+      <ul class="countries">
+        {countries.map((c) => <li>{c}</li>)}
+        <li>and others.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="donate">
+      <h2>Keep this project free</h2>
+      <div class="cards two">
+        <div class="card">
+          <h3>Contribute to the project</h3>
+          <p>PayPal: <a href={links.paypalUsd} rel="noopener">USD</a> · <a href={links.paypalEur} rel="noopener">EUR</a></p>
+        </div>
+        <div class="card">
+          <h3>Using Scrollout F1?</h3>
+          <p>Please <a href={links.reviews} rel="noopener">provide a review</a> on SourceForge.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</Base>
