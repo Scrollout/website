@@ -8,7 +8,7 @@ generated: { by: claude-code/sonnet-5.5, at: 2026-10-13T12:00:00Z }
 ---
 **TL;DR:** `make` drives everything locally and in CI; the tested image's `dist/` is what gets deployed to the free Static Web App.
 
-- **Stack:** Astro 5 static site, `dist/` output; config in `astro.config.mjs`, hosting headers in `public/staticwebapp.config.json`.
+- **Stack:** Astro 7 static site (Node >=22.12, sharp 0.35, TypeScript 6), `dist/` output; config in `astro.config.mjs`, hosting headers in `public/staticwebapp.config.json`.
 - **Container:** `Dockerfile` builds `dist/` and serves it with `nginx-unprivileged` (uid 101, port 8080). Used for testing only; Static Web Apps cannot run containers.
 - **Targets:** `run`, `test`, `harden-check`, `e2e` (Playwright container) in `Makefile`; `scan` in `make/scan.mk`; `lighthouse` in `make/lighthouse.mk`. `make help` lists all.
 - **CI:** `.github/workflows/deploy.yml` on `main` runs the checks on a docker-in-runner, writes the GitHub step summary, then deploys on push.
