@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-10-13
+* M6 UI verified: header no longer reflows while hiding, strip shows the current section only, secondary menu is one flat list per section, 62ch prose cap restored ([M6](roadmap/m6.md)).
 * Lighthouse: `/screenshots` gallery serves 440 px WebP thumbnails that open the full image (page now ~118 KB mobile, ~130 KB desktop, was 270/332 KB); only budget-missing pages are repeated (3 runs); goal stated: whole site in a few minutes on a quiet machine ([build and CI](build-and-ci.md)).
 * WebKit blur fixed (build kept only unprefixed `backdrop-filter`); parallel e2e defaults 2 workers and 1.3 CPUs per container, slow specs get longer timeouts ([build and CI](build-and-ci.md)).
 * Added [website architecture](architecture.md) with a flow diagram.
