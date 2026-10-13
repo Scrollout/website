@@ -943,7 +943,8 @@ section.block > .sub {
 
 /* request forms (Safe Senders, RBL removal) */
 .request { margin-top: 40px; }
-.mail-form { display: grid; gap: 16px; max-width: 560px; }
+.mail-form { display: grid; gap: 16px; } /* fields span the prose column (#42 9b) */
+.mail-form input, .mail-form select, .mail-form textarea { width: 100%; box-sizing: border-box; }
 .mail-form label { display: grid; gap: 6px; font-weight: 500; }
 .mail-form input,
 .mail-form select,

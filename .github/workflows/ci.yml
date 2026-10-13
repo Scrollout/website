@@ -8,18 +8,17 @@ name: CI
 #              Covers rendering, links, content facts and axe accessibility (tests/site.spec.ts).
 #   test:      the aggregate gate: green only if every job above succeeded.
 # The heavy suites (every browser and device, Lighthouse, scanners) run in nightly.yml, not here.
-# Also called by deploy.yml, so a deploy needs this gate green on the same commit.
+# Called by pr.yml (pull requests) and by deploy.yml (a deploy needs this
+# gate green on the same commit). It asks for contents:read only, so every caller may stay at that level.
 
 on:
-  pull_request:
-    branches: [main]
   workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# cancel superseded PR runs only; the group name is fixed so a call from deploy.yml never collides
+# the caller (pr.yml, deploy.yml) owns cancelling; the group name differs from theirs so a call never collides
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -32,6 +31,13 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+
+      # a called workflow may not ask for more permissions than its caller grants, or the run never starts
+      - name: Called workflows ask for no more permissions than their callers grant
+        run: |
+          python3 -c 'import yaml' 2>/dev/null || sudo apt-get install -y -qq python3-yaml > /dev/null
+          python3 scripts/check-workflow-perms.py
+          python3 scripts/test-check-workflow-perms.py
 
       - name: Build and start the hardened container
         run: make run
@@ -63,8 +69,10 @@ jobs:
           name: site
           path: dist
           if-no-files-found: error
+          retention-days: 3
 
   e2e:
+    needs: container # the cheap hardening and probe checks fail first
     runs-on: ubuntu-latest
     timeout-minutes: 8
     strategy:

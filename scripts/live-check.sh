@@ -17,6 +17,15 @@ has() { hdr "$1" | grep -qi -- "$2"; }
 for U in "$@"; do
   U=${U%/}
   echo "== $U"
+  # scrollout.net is the default domain; the www.scrolloutf1.com alias must 301 to the same path there (exactly one Location), nothing else is checked on it
+  case $U in *scrolloutf1.com*)
+    for P in / /safe-senders; do
+      fetch "$U$P"; S=$(cat "$T/c"); L=$(hdr location); N=$(tr -d '\r' < "$T/h" | grep -ci '^location:')
+      [ "$S" = 301 ] && [ "$N" = 1 ] && [ "$L" = "${CANON%/}$P" ]
+      chk $? "$P -> 301 ${CANON%/}$P (got $S, $N Location: ${L:-none})"
+    done
+    continue;;
+  esac
   fetch "$U/sitemap-0.xml"
   SM=$(cat "$T/b")
   PAGES=$(printf '%s' "$SM" | grep -o '<loc>[^<]*</loc>' | sed 's/<loc>//;s/<\/loc>//;s#^https\{0,1\}://[^/]*##' | sort -u)
@@ -68,10 +77,6 @@ for U in "$@"; do
   $CURL -o /dev/null -D "$T/h" -H 'Accept-Encoding: gzip, br' "$U/" 2>/dev/null; has content-encoding 'gzip\|br'
   chk $? "compressed response (content-encoding: $(hdr content-encoding))"
   $CURL --compressed -o "$T/b" -w '%{http_code}' "$U/" > "$T/c" 2>/dev/null; [ "$(cat "$T/c")" = 200 ] && grep -q '<html' "$T/b"; chk $? "compressed body decodes"
-
-  case $U in *scrolloutf1.com*)
-    fetch "$U/"; echo "NOTE  $U: $(cat "$T/c") $( [ "$(cat "$T/c")" -ge 300 ] && [ "$(cat "$T/c")" -lt 400 ] && echo "redirects to $(hdr location)" || echo "serves directly")";;
-  esac
 done
 echo "== $FAILS FAIL"
 [ "$FAILS" = 0 ]

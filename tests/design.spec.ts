@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { withoutBlur } from './no-blur';
 import { pages } from './pages';
 
 // Reduced motion: no transitions, no drifting orbs behind the blurred panels. Software-rendered WebKit under the
@@ -102,7 +103,9 @@ test('hero: copy and screenshot are both above the fold on wide screens, stacked
   }
 });
 
-test('mobile: main navigation is a bottom tab bar with icons, thumb-sized, hides on scroll down and returns on scroll up', async ({ page }) => {
+test('mobile: main navigation is a bottom tab bar with icons, thumb-sized, hides on scroll down and returns on scroll up', async ({ page, browserName }) => {
+  test.fixme(browserName === 'webkit', 'software-rendered mobile WebKit in CI delivers no scroll event or rAF for minutes on the home page, even without blur; real devices have a GPU: #51');
+  await withoutBlur(page); // scroll events need painted frames, see no-blur.ts (#51)
   await page.goto('/');
   const vp = page.viewportSize()!;
   const nav = page.locator('#site-nav');

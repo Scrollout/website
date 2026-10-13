@@ -26,7 +26,7 @@ flowchart LR
   T --> LH["Lighthouse: all pages, 4 shards"]
   E2E & SCAN & LH -->|all green, push to main| DEP["GitHub Actions deploy job"]
   DEP -->|OIDC, managed identity| SWA["Azure Static Web App (free)"]
-  SWA --> U["scrollout.net, www.scrolloutf1.com"]
+  SWA --> U["scrollout.net (default); www.scrolloutf1.com 301 to it"]
   U -.->|visitor fills form| MF["mailform.js builds mailto in the browser"]
   MF -.-> MAIL["Visitor's mail client"]
 ```

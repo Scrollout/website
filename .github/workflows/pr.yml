@@ -1,0 +1,35 @@
+name: Pull request
+
+# The PR entry point: runs the gate (ci.yml, under 3 minutes) and reports it as the PR check `test`. No Azure access, no
+# id-token and no write permissions on pull requests (previews: DR-002, pending the owner).
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
+  # the PR check keeps the name `test`: green only if the whole gate (ci.yml) succeeded
+  test:
+    needs: ci
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: The gate succeeded
+        env:
+          RESULT: ${{ needs.ci.result }}
+        run: |
+          echo "ci: $RESULT"
+          [ "$RESULT" = success ]

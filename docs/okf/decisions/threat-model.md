@@ -13,6 +13,8 @@ generated: { by: claude-code/sonnet-5.5, at: 2026-10-13T14:00:00Z }
 |---|---|
 | Any repo write principal means a live-site deploy | No branch protection verified |
 | Long-lived Static Web App deployment token | Only revoke: `az staticwebapp secrets reset-api-key` |
+| `preview.yml` on `main` is prod-capable code | Trust = writers to `main`. Isolated: the build job has no token or cache and only uses the ref as a Docker build context (runs inside BuildKit); the deploy job never checks it out. Not isolated: the built files themselves (untrusted preview content) ([DR-002](dr-002-previews.md)) |
+| No credential subject may contain `environment:` or `pull_request` while the identity holds the Deployer role | Such a subject lets branch or PR workflows mint the deploy token; `check-workflow-perms.py` fails any `environment:` job |
 | First-party build supply chain reaches visitors | CSP `script-src 'self'` does not stop first-party code. Controls: SHA-pinned actions, lockfile, `npm audit`, Trivy |
 | HSTS without `includeSubDomains` or preload | Deliberate; widen only when all subdomains are HTTPS |
 | `preview` environment is publicly reachable | Served at its `azurestaticapps.net` URL; keep it free of private content |

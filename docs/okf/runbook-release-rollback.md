@@ -41,7 +41,7 @@ generated: { by: claude-code/sonnet-5.5, at: 2026-10-13T14:00:00Z }
 * `az staticwebapp secrets reset-api-key -n sof1-website-webApp-01 -g sof1-website-rg-01`, store the new token, then confirm the old token is refused. Not yet run; also test once with the resource-group lock restored.
 
 ## Post-deploy checklist
-Run `make live-check` ([live check](live-check.md)); it automates the list below. It covers both `scrollout.net` and `www.scrolloutf1.com`:
+Run `make live-check` ([live check](live-check.md)); it automates the list below. It covers `scrollout.net` fully and checks that `www.scrolloutf1.com` 301s to it:
 * `/`, two deep links, the 404 page
 * `/favicon.ico`, `/robots.txt`, `/sitemap-index.xml`
 * canonical host is `https://scrollout.net/`

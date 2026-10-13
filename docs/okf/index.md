@@ -7,7 +7,8 @@ Load an area index, then **one** doc. Do not load whole folders.
 
 * [Constitution](constitution/index.md) - working principles and doc rules. Load before writing code or docs.
 * [Roadmap](roadmap/index.md) - the milestones in order and one plan per milestone. Load to see what is planned, in progress or done.
-* [Decisions](decisions/index.md) - release decision DR-001 and the threat model. Load when releasing or changing deploy access.
+* [Decisions](decisions/index.md) - release decision DR-001, previews DR-002 and the threat model. Load when releasing or changing deploy access.
+* [Preview runbook](runbook-preview.md) - dispatching and switching off previews. Load when previewing a branch.
 * [Release and rollback runbook](runbook-release-rollback.md) - release, rollback rehearsal, token reset and post-deploy checks. Load when releasing or rolling back.
 * [Website architecture](architecture.md) - structure, build, test and hosting flow with a diagram. Load to understand how the pieces fit.
 * [Build, test and CI](build-and-ci.md) - container, Makefile targets, scanners and the deploy workflow. Load when changing the build, tests or pipeline.

@@ -15,7 +15,7 @@ To start using the application you only need the two steps of **basic configurat
 
 Set the network connection: IP address, subnet mask, gateway and DNS.
 
-<img src="/img/connection.webp" alt="Connect page" width="1000" height="594" loading="lazy" decoding="async" />
+<img src="/img/connection.webp" srcset="/img/connection-440.webp 440w, /img/connection-720.webp 720w, /img/connection.webp 1000w" sizes="(max-width: 760px) calc(100vw - 32px), 700px" alt="Connect page" width="1000" height="594" loading="lazy" decoding="async" />
 
 ### 1.2 Traffic
 
@@ -25,7 +25,7 @@ Optionally, if you also send outgoing messages through the gateway, Scrollout of
 
 This takes some time to process. The web interface is available before it finishes, so you can keep making other settings.
 
-<img src="/img/traffic.webp" alt="Traffic page" width="1000" height="514" loading="lazy" decoding="async" />
+<img src="/img/traffic.webp" srcset="/img/traffic-440.webp 440w, /img/traffic-720.webp 720w, /img/traffic.webp 1000w" sizes="(max-width: 760px) calc(100vw - 32px), 700px" alt="Traffic page" width="1000" height="514" loading="lazy" decoding="async" />
 
 Now point your incoming SMTP traffic to the Scrollout box, either through an existing router (or firewall) or by modifying the MX records of each domain. The first method is much simpler.
 
@@ -35,11 +35,11 @@ Now point your incoming SMTP traffic to the Scrollout box, either through an exi
 
 **Security.** Set the aggressiveness by clicking a number between 1 and 10 (green is aggressive, red is permissive). Each filter is explained in the web interface.
 
-<img src="/img/security.webp" alt="Security page" width="1000" height="594" loading="lazy" decoding="async" />
+<img src="/img/security.webp" srcset="/img/security-440.webp 440w, /img/security-720.webp 720w, /img/security.webp 1000w" sizes="(max-width: 760px) calc(100vw - 32px), 700px" alt="Security page" width="1000" height="594" loading="lazy" decoding="async" />
 
 **Countries.** Set the geographical area in which you have business, may have business, or are 100% sure you will never have any business.
 
-<img src="/img/countries.webp" alt="Countries page" width="1000" height="594" loading="lazy" decoding="async" />
+<img src="/img/countries.webp" srcset="/img/countries-440.webp 440w, /img/countries-720.webp 720w, /img/countries.webp 1000w" sizes="(max-width: 760px) calc(100vw - 32px), 700px" alt="Countries page" width="1000" height="594" loading="lazy" decoding="async" />
 
 ### 2.2 Collect
 
@@ -55,7 +55,7 @@ To use the feeder:
 2. Activate the IMAP service on your email server.
 3. Enter the mailbox name, user and password, the IMAP server address, and the GOOD and BAD folders. If you created subfolders under Inbox, write `Inbox.GOOD` and `Inbox.BAD`. Never use standard folders like Inbox or Sent Items: Scrollout deletes messages after reading.
 
-<img src="/img/collector.webp" alt="Collector page" width="1000" height="594" loading="lazy" decoding="async" />
+<img src="/img/collector.webp" srcset="/img/collector-440.webp 440w, /img/collector-720.webp 720w, /img/collector.webp 1000w" sizes="(max-width: 760px) calc(100vw - 32px), 700px" alt="Collector page" width="1000" height="594" loading="lazy" decoding="async" />
 
 > **Tip 1:** with Microsoft Outlook you can open several mailboxes at once, so you can drag & drop emails from other mailboxes into the GOOD and BAD folders.
 >
@@ -74,14 +74,14 @@ The email must reach the score set in Security > LiteDLP. The score is the sum o
 
 To provide the files and phrases to block, share a folder on a Windows PC or server and give write permission to the account named on the LiteDLP page. LiteDLP is aimed at managers and leaders rather than IT staff, so you can grant write permission to a Management/Leadership group in Active Directory. LiteDLP also tries to detect compressed files and files without an extension (including multimedia).
 
-<img src="/img/dlp.webp" alt="LiteDLP page" width="1000" height="594" loading="lazy" decoding="async" />
+<img src="/img/dlp.webp" srcset="/img/dlp-440.webp 440w, /img/dlp-720.webp 720w, /img/dlp.webp 1000w" sizes="(max-width: 760px) calc(100vw - 32px), 700px" alt="LiteDLP page" width="1000" height="594" loading="lazy" decoding="async" />
 
 ### 2.3 Monitor
 
 **Logs.** Watch traffic in action.
 
-<img src="/img/logs.webp" alt="Logs page" width="1000" height="594" loading="lazy" decoding="async" />
+<img src="/img/logs.webp" srcset="/img/logs-440.webp 440w, /img/logs-720.webp 720w, /img/logs.webp 1000w" sizes="(max-width: 760px) calc(100vw - 32px), 700px" alt="Logs page" width="1000" height="594" loading="lazy" decoding="async" />
 
 **Stats.** See statistics.
 
-<img src="/img/graph.webp" alt="Statistics page" width="1000" height="750" loading="lazy" decoding="async" />
+<img src="/img/graph.webp" srcset="/img/graph-440.webp 440w, /img/graph-720.webp 720w, /img/graph.webp 1000w" sizes="(max-width: 760px) calc(100vw - 32px), 700px" alt="Statistics page" width="1000" height="750" loading="lazy" decoding="async" />
