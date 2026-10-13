@@ -9,7 +9,7 @@ lead: BitDefender Antivirus Scanner for Unices is a well-awarded commercial (non
 >
 > Extra hardware requirements: 512 MB - 1024 MB of RAM in addition to the existing RAM.
 
-<!-- TODO(confirm): the BitDefender download URL below is from the 2023 archive (version 7.7-1); check it still resolves. The trial-extension form link was not captured. -->
+<!-- Note: the download URL below is from the 2023 archive (version 7.7-1). The page is disabled and hidden. -->
 
 ## Download and install
 

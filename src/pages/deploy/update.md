@@ -10,8 +10,6 @@ Run this on the Linux console of your Scrollout F1 machine:
 /var/www/bin/update.sh force
 ```
 
-<!-- TODO(confirm): the changelog in the 2023 archive ends on 2018-04-03. Add newer releases here. -->
-
 ## Changes
 
 <ul class="changelog">

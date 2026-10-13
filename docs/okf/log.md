@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-10-13
+* Content cleanup (Refs #40, #17): all `TODO(confirm)` markers removed from `src` (owner decisions in [M4](roadmap/m4.md)); Reputation page states the `.cf` files are currently unavailable.
 * Visual review findings (#42) fixed and recorded in [M6](roadmap/m6.md): sections no longer use `content-visibility:auto` (blank in full-page captures), flat backgrounds without orbs or gradients, neutral secondary buttons, scrolling tables, even gallery thumbnails.
 * Added the project profile `.agents/project.md` (branches, CI, labels, security paths, release rules) and a pointer from `AGENTS.md`; no bundle doc.
 * Issue #43: zlib advisory ALPINE-CVE-2026-85091 has no patched base image yet; `make deps` now has an explicit expiring allowlist (`make/deps/accepted.json`, shown as "accepted until"), see [dependency report](deps.md) (Refs #43).
