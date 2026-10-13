@@ -3,6 +3,12 @@ import { expect, test } from '@playwright/test';
 
 import { pages } from './pages';
 
+// Reduced motion: no transitions, no drifting orbs behind the blurred panels. Software-rendered WebKit under the
+// CPU cap otherwise drops to 2-5 fps, which stalls transitions (opacity checks) and slows every click.
+test.beforeEach(async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+});
+
 const shots = (project: string) => project === 'desktop' || project === 'mobile';
 
 for (const path of pages) {
@@ -121,6 +127,7 @@ test('keyboard: skip link first, focus is visible', async ({ page }) => {
 });
 
 test('light theme toggle persists and has mica surfaces', async ({ page, browserName }, info) => {
+  test.slow(); // every click waits for painted frames; software-rendered WebKit takes ~2 s per click, far more with 9 scopes running
   await page.goto('/');
   await page.locator('#theme').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');

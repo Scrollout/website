@@ -2,6 +2,11 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { pages } from './pages';
 
+// Reduced motion: no transitions or drifting orbs, so colours are sampled at rest and software-rendered WebKit stays fast.
+test.beforeEach(async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+});
+
 // WCAG AA contrast (4.5:1 text, 3:1 large text) in both themes, at every device/viewport project.
 for (const theme of ['dark', 'light']) {
   for (const path of pages) {
