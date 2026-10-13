@@ -1,0 +1,167 @@
+---
+import '../styles/global.css';
+import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import { topNav, links } from '../data/nav';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'Free email gateway and antispam service' } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const fullTitle = path === '/' ? 'Scrollout F1 - Free email gateway and antispam' : `${title} - Scrollout F1`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+
+const isActive = (href: string) =>
+  href === '/'
+    ? path === '/'
+    : href === '/deploy/install'
+      ? path.startsWith('/deploy')
+      : href === '/safe-senders'
+        ? ['/safe-senders', '/reputation', '/pyzor'].includes(path)
+        : path === href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#191919" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <script is:inline src="/theme-init.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap bar">
+        <a class="brand" href="/" aria-label="Scrollout F1 home">
+          <img src="/img/logo.webp" alt="Scrollout" width="110" height="48" />
+        </a>
+        <nav id="site-nav" aria-label="Main">
+          <ul>
+            {
+              topNav.map((l) => (
+                <li>
+                  <a href={l.href} aria-current={isActive(l.href) ? 'page' : undefined}>
+                    {l.icon && (
+                      <svg class="tab-icon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d={l.icon} fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    )}
+                    <span>{l.label}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+        <button id="theme" class="icon-btn" type="button" aria-label="Toggle light/dark theme"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"></path></svg></button>
+      </div>
+      <div class="chapter" aria-hidden="true">
+        <div class="wrap chapter-in"><span class="roll"></span></div>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>
+          Scrollout F1 is free software under the <a href="/license">GNU GPL v3</a>. Built on{' '}
+          <a href="/credits">open source tools</a>.
+        </p>
+        <p><a href={links.sourceforge}>SourceForge</a> · <a href="/download">Download</a> · <a href="/screenshots">Screenshots</a></p>
+        <p class="muted">© Marius Gologan. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <script>
+      const header = document.querySelector<HTMLElement>('.site-header');
+      const chapters = [...document.querySelectorAll<HTMLElement>('main h2')];
+      const roll = document.querySelector<HTMLElement>('.roll');
+      let lastY = window.scrollY;
+      let current = '';
+      let ticking = false;
+      // mirrors "header folded away and no focus inside it" for CSS that cannot nest :has() (the docs sidebar)
+      const syncFolded = () =>
+        document.documentElement.toggleAttribute('data-folded', !!header?.hasAttribute('data-hidden') && !header.querySelector(':focus-visible'));
+      const showHeader = () => {
+        header?.removeAttribute('data-hidden');
+        syncFolded();
+      };
+      const setChapter = (text: string, down: boolean) => {
+        if (!roll || text === current) return;
+        current = text;
+        const dir = down ? 'down' : 'up';
+        roll.querySelectorAll('span').forEach((old) => {
+          old.className = `out-${dir}`;
+          setTimeout(() => old.remove(), 450);
+        });
+        const next = document.createElement('span');
+        next.textContent = text;
+        next.className = `in-${dir}`;
+        roll.append(next);
+      };
+      const onScroll = () => {
+        const y = window.scrollY;
+        header?.toggleAttribute('data-elevated', y > 8);
+        if (y < 120 || y < lastY - 4) showHeader();
+        else if (y > lastY + 8) header?.setAttribute('data-hidden', '');
+        syncFolded();
+        const line = 160; // a chapter counts once its heading is within this many px of the top
+        // at the very bottom the last chapter counts as current even if it cannot reach the line
+        const atEnd = y + window.innerHeight >= document.documentElement.scrollHeight - 2;
+        const active = atEnd && y > 0 ? chapters[chapters.length - 1] : chapters.filter((h) => h.getBoundingClientRect().top <= line).pop();
+        setChapter(active?.textContent?.trim() ?? '', y >= lastY);
+        header?.toggleAttribute('data-chapter', !!current && y >= 120);
+        if (Math.abs(y - lastY) > 4) lastY = y;
+        ticking = false;
+      };
+      window.addEventListener('scroll', () => ticking || ((ticking = true), requestAnimationFrame(onScroll)), { passive: true });
+      header?.addEventListener('focusin', syncFolded);
+      header?.addEventListener('focusout', () => setTimeout(syncFolded));
+      document.addEventListener('keydown', (e) => e.key === 'Tab' && showHeader());
+      onScroll();
+      document.querySelector('.sidebar a[aria-current="page"]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+
+      document.getElementById('theme')?.addEventListener('click', () => {
+        const root = document.documentElement;
+        const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+        root.dataset.theme = next;
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+      });
+
+      document.querySelectorAll('pre').forEach((pre) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'copy';
+        btn.textContent = 'Copy';
+        btn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(pre.innerText);
+            btn.textContent = 'Copied';
+          } catch (e) {
+            btn.textContent = 'Press Ctrl+C';
+          }
+          setTimeout(() => (btn.textContent = 'Copy'), 1500);
+        });
+        pre.appendChild(btn);
+      });
+    </script>
+  </body>
+</html>

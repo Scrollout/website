@@ -1,0 +1,63 @@
+---
+import { contactTo } from '../data/contact';
+const { kind } = Astro.props as { kind: 'safe-senders' | 'removal' };
+const to = Buffer.from(contactTo[kind]).toString('base64');
+const removal = kind === 'removal';
+
+type Field = { name: string; label: string; hint: string; type?: 'text' | 'email' | 'textarea' | 'select'; placeholder?: string; autocomplete?: string; options?: string[] };
+
+const fields: Field[] = removal
+  ? [
+      { name: 'Type', label: 'What is listed?', hint: 'Choose what appears on the list.', type: 'select', options: ['IP address', 'Domain name', 'Name server'] },
+      { name: 'Value', label: 'IP, domain or name server', hint: 'The exact entry, for example 203.0.113.5 or mail.example.com.', placeholder: 'mail.example.com' },
+      { name: 'Reason', label: 'Why should it be removed?', hint: 'What you fixed or why it does not belong on the list, for example "the server was infected and has been cleaned".', type: 'textarea' },
+    ]
+  : [
+      { name: 'Domain', label: 'Domain name', hint: 'The domain in your From address, for example example.com.', placeholder: 'example.com' },
+      { name: 'Organisation', label: 'Organisation', hint: 'The company, institution or person who owns the domain.', autocomplete: 'organization' },
+      { name: 'DKIM selector', label: 'DKIM selector', hint: 'The name your mail provider gave your DKIM key, often "default", "s1" or "google". It is the s= value in the DKIM-Signature header of a message you sent.', placeholder: 'default' },
+      { name: 'Kind of email', label: 'What kind of email does this domain send?', hint: 'A short description, for example order confirmations, invoices or a monthly newsletter.', type: 'textarea' },
+    ];
+---
+
+<section class="request" aria-labelledby="request-title">
+  <h2 id="request-title">{removal ? 'Request a removal' : 'Request to be listed'}</h2>
+  <p class="hint">
+    {removal
+      ? 'Fill in the details and send. Your email app opens with the message ready to send; it is sent from your own address, so we can reply.'
+      : 'Check the requirements above first. Your email app opens with the message ready to send; it is sent from your own address, so we can reply.'}
+  </p>
+  <form class="mail-form" data-to={to} data-kind={kind} data-subject={removal ? 'RBL removal request' : 'Safe Senders request'}>
+    {fields.map((f, i) => {
+      const id = `f-${kind}-${i}`;
+      return (
+        <div class="field">
+          <label for={id}>{f.label}</label>
+          {f.type === 'select' ? (
+            <select id={id} name={f.name} required aria-describedby={`${id}-h`}>
+              {f.options!.map((o) => <option>{o}</option>)}
+            </select>
+          ) : f.type === 'textarea' ? (
+            <textarea id={id} name={f.name} rows="3" required aria-describedby={`${id}-h`}></textarea>
+          ) : (
+            <input id={id} name={f.name} type={f.type ?? 'text'} required autocomplete={f.autocomplete ?? 'off'} placeholder={f.placeholder} aria-describedby={`${id}-h`} />
+          )}
+          <small id={`${id}-h`} class="field-hint">{f.hint}</small>
+        </div>
+      );
+    })}
+    <div class="hp" aria-hidden="true">
+      <label>Leave this field empty<input name="website" tabindex="-1" autocomplete="off" /></label>
+    </div>
+    <div class="btn-row">
+      <button class="btn" type="submit">Prepare email</button>
+    </div>
+    <p class="form-status" role="status" aria-live="polite"></p>
+    <details class="fallback" hidden>
+      <summary>Email app did not open?</summary>
+      <p>Copy this message and send it from any email app.</p>
+      <textarea readonly rows="8"></textarea>
+    </details>
+  </form>
+</section>
+<script is:inline src="/mailform.js" defer></script>

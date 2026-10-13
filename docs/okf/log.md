@@ -1,0 +1,36 @@
+# Directory Update Log
+
+## 2026-10-13
+* CI reshaped (Refs #47, #48, #49): `ci.yml` is the fast PR gate, heavy suites moved to `nightly.yml`, `deploy.yml` calls both and adds a live check; Lighthouse Chrome path and light-theme mobile tab bar contrast fixed. See [CI checks](ci-checks.md).
+* CI split into parallel jobs (Refs #47): `build` (image shared as artifact), 11 `e2e` runners (desktop and mobile sharded), `scan`, 4 `lighthouse` runners, aggregate `test` gate; new `make start`, `E2E_SHARD`, `LH_JOB_INDEX/LH_JOB_COUNT`; see [CI checks](ci-checks.md).
+* Header fold specs no longer fail on iPad under a shared CPU: software rendering takes seconds per frame there (blurred header at 2x, first frames most), so the specs wait for the first frames, scroll instantly and allow 20 s per fold step; not a regression of the strip overlay, the pre-overlay site fails the same at 1 CPU. Injecting `backdrop-filter: none` crashes the renderer, so it is not used.
+* Content cleanup (Refs #40, #17): all `TODO(confirm)` markers removed from `src` (owner decisions in [M4](roadmap/m4.md)); Reputation page states the `.cf` files are currently unavailable.
+* Visual review findings (#42) fixed and recorded in [M6](roadmap/m6.md): sections no longer use `content-visibility:auto` (blank in full-page captures), flat backgrounds without orbs or gradients, neutral secondary buttons, scrolling tables, even gallery thumbnails.
+* Added the project profile `.agents/project.md` (branches, CI, labels, security paths, release rules) and a pointer from `AGENTS.md`; no bundle doc.
+* Issue #43: zlib advisory ALPINE-CVE-2026-85091 has no patched base image yet; `make deps` now has an explicit expiring allowlist (`make/deps/accepted.json`, shown as "accepted until"), see [dependency report](deps.md) (Refs #43).
+* Split [CI checks](ci-checks.md) out of [build and CI](build-and-ci.md) (parallel e2e, Lighthouse, CI workflow, latest run) to meet the 4000-character doc cap.
+* Added `make deps` and the weekly `deps.yml` workflow: a token-free Dependabot alternative (OSV-Scanner + Renovate dry-run + SHA-pinned actions via `git ls-remote`), documented in [dependency report](deps.md) and [build and CI](build-and-ci.md).
+* Added `make live-check` (curl-only PASS/FAIL smoke test of live URLs) and its [doc](live-check.md); runbook post-deploy checklist points to it (Refs #25).
+* Issue #41: Playwright 1.49.1 -> 1.64.0 (`package.json`, `Makefile`, `scripts/lighthouse-site.sh`); full `npm audit` now 0 vulnerabilities, the accepted dev advisory is gone ([build and CI](build-and-ci.md)).
+* Issue #40 safe items: LiteDLP marked discontinued (configure page, features list), SourceForge stats-map link and OpenVZ note on the home page, `public/manifest.json` restored ([M4](roadmap/m4.md)).
+* Review fixes: docs sidebar follows the folded header (`html[data-folded]`, no nested `:has()`), chapter strip is an overlay that cannot shift the page, Tab/mobile tab bar tested after folding, Lighthouse repeat keeps 1-run results when the repeat fails, `E2E_CPUS` defaults to min(1.3, CPUs) ([build and CI](build-and-ci.md)).
+* Rollback rehearsal on `preview` passed (old site served, new build restored); [runbook](runbook-release-rollback.md) now has the exact old-dist build, checksum and SWA CLI requirements; production rollback and `reset-api-key` test still pending, [DR-001](decisions/dr-001-release.md) stays `draft`.
+* Flaky e2e fixed at the cause (low frame rate of software-rendered WebKit): specs emulate reduced motion, scroll checks are instant, the WebKit theme-toggle test gets `test.slow()` ([build and CI](build-and-ci.md)).
+* Added [DR-001](decisions/dr-001-release.md), the [threat model](decisions/threat-model.md) and the [release runbook](runbook-release-rollback.md); deploy job now runs only on `main`; [M5](roadmap/m5.md) points to them.
+* CI workflow: parallelism sized from `nproc`, per-step result and elapsed time in the step summary, header comment refreshed, PR preview noted as an option ([build and CI](build-and-ci.md)).
+* Docs synced with the code: README (targets, forms, noindex), [build and CI](build-and-ci.md) (latest run), [architecture](architecture.md) (redirect, sitemap, reply-to, preview deploy, v1.0.0 comparison), milestone status lines for M2, M3, M6.
+* M6 UI verified: header no longer reflows while hiding, strip shows the current section only, secondary menu is one flat list per section, 62ch prose cap restored ([M6](roadmap/m6.md)).
+* Lighthouse: `/screenshots` gallery serves 440 px WebP thumbnails that open the full image (page now ~118 KB mobile, ~130 KB desktop, was 270/332 KB); only budget-missing pages are repeated (3 runs); goal stated: whole site in a few minutes on a quiet machine ([build and CI](build-and-ci.md)).
+* WebKit blur fixed (build kept only unprefixed `backdrop-filter`); parallel e2e defaults 2 workers and 1.3 CPUs per container, slow specs get longer timeouts ([build and CI](build-and-ci.md)).
+* Added [website architecture](architecture.md) with a flow diagram.
+* Upgraded to Astro 7.3.8 (Node >=22.12), sitemap 3.7.4, sharp 0.35.5, TypeScript 6; `npm audit --omit=dev` and Trivy clean; dev-only Playwright 1.49.1 advisories accepted (pinned to the container) ([build and CI](build-and-ci.md)).
+* Baseline committed on `redesign/astro` (5 commits); worktrees `perf`, `deps`, `content`, `ui` created with separate ports ([build and CI](build-and-ci.md)).
+* M6: server-side form declined; the form stays static (see M6).
+* Roadmap and tracker synced: M6 added; issues #21-#30 created (#24, #27, #28, #29 closed); progress comments on #6, #9-#14, #16; #11 closed.
+* Decision recorded in M2: the Static Web App keeps its Azure DevOps link; deploys come from GitHub Actions.
+* Safe Senders and Reputation get a static request form (mailto built in the browser); recipient still to be set.
+* Tracking: GitHub milestones M1-M5, labels (`type:`, `area:`, `prio:`, `status:`) and issues #1-#20 created from the roadmap.
+* Roadmap rewritten: M1 done; M2 CI/CD, M3 fixes, M4 content and M5 go-live planned from the session's requests.
+* Added [build and CI](build-and-ci.md); README rewritten for the Makefile targets, scanners and OIDC deploy; branch renamed `master` to `main`; tag `v1.0.0` marks the React site.
+* Redesign started: CRA/MUI replaced by a static Astro site; archived 2023 pages restored; deploy workflow moved to `main`/`dist`. See [M1](roadmap/m1.md).
+* Bundle created from the Orbit `okf-init` scaffold: root index, log, constitution (principles, doc rules), roadmap and the M1 plan.
