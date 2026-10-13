@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-10-13
+* zlib patched in the shipped image (`apk upgrade --no-cache zlib` in the runtime stage, 1.3.2-r1; build stage left as is, it does not ship); the gate checks the built image; `make deps` still flags the unpatched base tags, so the accepted entry stays with a new reason ([deps](deps.md), Refs #43).
 * `.agents/project.md`: owner rules recorded (operator never acts itself, owner-run production steps never chained, gate 3 min max, RG lock handling for child resources, previews only via `preview.yml`, `deploy.yml` without nightly).
 * CI trimmed: `deploy.yml` no longer calls `nightly.yml` after every deploy (the `full` job is gone; the nightly suites run on schedule and by hand), so `nightly.yml` lost its `workflow_call` trigger; gate, deploy and live check unchanged ([CI checks](ci-checks.md)).
 * `scripts/test-check-workflow-perms.py`: 12 negative and positive tests for the workflow checker, run in the gate's first step ([CI checks](ci-checks.md)); the checker resolves called workflows by file name so it works on any directory.
