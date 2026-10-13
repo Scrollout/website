@@ -33,9 +33,9 @@ Personal static website for Scroll Out F1 (Astro 7, Node >=22.12, nginx containe
 - Runner limits: only ONE heavy run at a time on the host (shared machine); distinct `SITE_PORT`/`LH_PORT` per worker.
 
 ## Review trailer
-- Format: `Reviewed-by: <who> - <pointer>` on the merge commit, or `Reviewed-by: PM - <reason>` when there was no review. TODO: confirm the trailer key with the owner (none was used so far).
+- Format: `Reviewed-By: <who> - <pointer>` on the merge commit, or `Reviewed-By: PM - <reason>` when there was no review. Key follows the orbit example profile (`templates/project.example.md`).
 - It must share the last paragraph with `Co-Authored-By` (no blank line between them).
-- Check: `git log -1 --format='%(trailers:key=Reviewed-by,valueonly)'`
+- Check: `git log -1 --format='%(trailers:key=Reviewed-By,valueonly)'`
 - Who may waive it: the owner.
 - Commit trailers: `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` and `Claude-Session: https://claude.ai/code/session_01VArq8Xf6d74D7jbmWSp8Zi`. PR bodies end with `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
 
