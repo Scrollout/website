@@ -2,6 +2,7 @@
 
 ## 2026-10-13
 * Issue #43: zlib advisory ALPINE-CVE-2026-85091 has no patched base image yet; `make deps` now has an explicit expiring allowlist (`make/deps/accepted.json`, shown as "accepted until"), see [dependency report](deps.md) (Refs #43).
+* Split [CI checks](ci-checks.md) out of [build and CI](build-and-ci.md) (parallel e2e, Lighthouse, CI workflow, latest run) to meet the 4000-character doc cap.
 * Added `make deps` and the weekly `deps.yml` workflow: a token-free Dependabot alternative (OSV-Scanner + Renovate dry-run + SHA-pinned actions via `git ls-remote`), documented in [dependency report](deps.md) and [build and CI](build-and-ci.md).
 * Added `make live-check` (curl-only PASS/FAIL smoke test of live URLs) and its [doc](live-check.md); runbook post-deploy checklist points to it (Refs #25).
 * Issue #41: Playwright 1.49.1 -> 1.64.0 (`package.json`, `Makefile`, `scripts/lighthouse-site.sh`); full `npm audit` now 0 vulnerabilities, the accepted dev advisory is gone ([build and CI](build-and-ci.md)).
