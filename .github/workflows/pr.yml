@@ -1,8 +1,8 @@
 name: Pull request
 
 # The PR entry point: 1. ci: the gate (ci.yml, under 3 minutes). 2. preview: optional, deploys the tested dist/ of this
-# very run to the SWA "preview" environment after the whole gate is green. It never blocks the PR (the gate is the
-# `ci / test` check), runs for same-repo PRs only and does nothing until the variable PREVIEW_DEPLOY is "true" on the
+# very run to the SWA "preview" environment after the whole gate is green. It never blocks the PR (the PR check is
+# the job `test` below), runs for same-repo PRs only and does nothing until the variable PREVIEW_DEPLOY is "true" on the
 # GitHub environment `preview` (a first step reads it; no later step runs, so no Azure token is minted, while it is unset).
 # Enabling it widens trust: the federated credential for environment:preview lets any same-repo branch's workflow
 # deploy to the SWA (docs/okf/build-and-ci.md).
@@ -23,6 +23,20 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/ci.yml
+
+  # the PR check keeps the name `test`: green only if the whole gate (ci.yml) succeeded
+  test:
+    needs: ci
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: The gate succeeded
+        env:
+          RESULT: ${{ needs.ci.result }}
+        run: |
+          echo "ci: $RESULT"
+          [ "$RESULT" = success ]
 
   preview:
     needs: ci
@@ -103,7 +117,7 @@ jobs:
         run: make live-check URLS="$URL"
 
       - name: Comment the preview URL (one comment, updated)
-        if: always() && steps.on.outputs.enabled == 'true' && steps.deploy.outputs.static_web_app_url != ''
+        if: always() && steps.on.outputs.enabled == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -111,9 +125,15 @@ jobs:
           URL: ${{ steps.deploy.outputs.static_web_app_url }}
           SHA: ${{ github.event.pull_request.head.sha }}
           SMOKE: ${{ steps.smoke.outcome }}
+          DEPLOY: ${{ steps.deploy.outcome }}
         run: |
-          body="<!-- preview-url -->
+          if [ "$DEPLOY" = success ] && [ -n "$URL" ]; then
+            body="<!-- preview-url -->
           Preview of ${SHA:0:7}: $URL (noindex, overwritten by the next push). Smoke check: $SMOKE."
+          else
+            body="<!-- preview-url -->
+          Preview of ${SHA:0:7} failed: deploy step $DEPLOY (see the run). Any earlier preview is stale."
+          fi
           id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- preview-url -->"))) | .id' | head -1)
           if [ -n "$id" ]; then gh api -X PATCH "repos/$REPO/issues/comments/$id" -f body="$body" > /dev/null
           else gh api -X POST "repos/$REPO/issues/$PR/comments" -f body="$body" > /dev/null; fi

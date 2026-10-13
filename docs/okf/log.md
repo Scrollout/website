@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-10-13
+* `pr.yml` reports the PR check under the name `test` again (aggregate of the called gate); the preview comment is also updated when the deploy fails.
 * Review fixes for the preview deploy: it moved out of `ci.yml` (whose called-workflow permissions broke `deploy.yml`) into `pr.yml`, which runs the gate and then the preview; `PREVIEW_DEPLOY` is read from the `preview` environment in the first step; `scripts/check-workflow-perms.py` runs in the gate to catch permission mismatches between callers and called workflows.
 * Preview deploy added to the PR workflow (`preview` job in `ci.yml`, off by default via `PREVIEW_DEPLOY`), OIDC subject requirements recorded in [build and CI](build-and-ci.md).
 * Nightly follow-ups: `/deploy/configure` screenshots use a 720 px `srcset` variant so the page is ~160 KB (budget 200 KB kept, Fixes #52, `scripts/optimize-images.mjs` emits it); the two WebKit specs that stall under software rendering (theme toggle, mobile tab bar scroll) are `test.fixme` for WebKit with the cause recorded (Refs #51); other browsers keep them. `redesign/astro` deleted locally.
