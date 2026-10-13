@@ -1,0 +1,114 @@
+name: Preview
+
+# Previews are deployed only from here, only from main, only when started by hand (DR-002):
+#   gh workflow run preview.yml -f source_ref=<branch, tag or sha>
+# 1. build:  check out source_ref (untrusted code) and build the site in the container, as ci.yml does. Read-only token,
+#            no id-token, no secrets, no Azure access.
+# 2. deploy: only when this workflow itself runs from main. Checks out main (never source_ref), takes the built dist/
+#            as plain data, adds noindex and publishes it to the single fixed SWA environment "preview", then smoke-checks
+#            the preview URL. Uses the existing OIDC credential of the deploy identity (subject: ref:refs/heads/main).
+# No job here uses a GitHub environment or a pull_request trigger; scripts/check-workflow-perms.py enforces the rules.
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Branch, tag or commit SHA to build and preview
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preview
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.source_ref }}
+          persist-credentials: false
+
+      - name: Build the image
+        run: make docker-build
+
+      - name: Take dist/ out of the image
+        run: |
+          id=$(docker create scrollout-site)
+          docker cp "$id":/usr/share/nginx/html ./dist
+          docker rm "$id"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: preview-dist
+          path: dist
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write # request the GitHub OIDC token (subject ref:refs/heads/main)
+      contents: read
+    env:
+      SWA_NAME: sof1-website-webApp-01
+      SWA_RESOURCE_GROUP: sof1-website-rg-01
+    steps:
+      # main's own scripts and Makefile, never the previewed ref
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: preview-dist
+          path: preview-dist
+
+      # preview hostnames must never be indexed: header added to this copy only
+      - name: Mark the preview noindex
+        run: |
+          jq '.globalHeaders["X-Robots-Tag"] = "noindex, nofollow"' preview-dist/staticwebapp.config.json > "$RUNNER_TEMP/cfg.json"
+          mv "$RUNNER_TEMP/cfg.json" preview-dist/staticwebapp.config.json
+
+      - name: Sign in to Azure (OIDC, managed identity)
+        uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Get the Static Web App deployment token
+        id: token
+        run: |
+          token=$(az staticwebapp secrets list -n "$SWA_NAME" -g "$SWA_RESOURCE_GROUP" --query properties.apiKey -o tsv)
+          echo "::add-mask::$token"
+          echo "value=$token" >> "$GITHUB_OUTPUT"
+
+      - name: Publish to the preview environment
+        id: deploy
+        uses: Azure/static-web-apps-deploy@1a947af9992250f3bc2e68ad0754c0b0c11566c9 # v1
+        with:
+          azure_static_web_apps_api_token: ${{ steps.token.outputs.value }}
+          action: upload
+          deployment_environment: preview
+          app_location: preview-dist
+          skip_app_build: true
+          api_location: ""
+          output_location: ""
+
+      - name: Smoke-check the preview and print its URL
+        env:
+          URL: ${{ steps.deploy.outputs.static_web_app_url }}
+        run: |
+          echo "Preview: $URL (noindex)" >> "$GITHUB_STEP_SUMMARY"
+          make live-check URLS="$URL"
