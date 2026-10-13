@@ -8,7 +8,7 @@ lead: Scrollout F1 is available as a 64-bit ISO image, or you can install it fro
 <div class="dl-cols">
 <div>
 
-## ISO image
+### ISO image
 
 An Internet connection is required during installation.
 
@@ -18,7 +18,7 @@ An Internet connection is required during installation.
 </div>
 <div>
 
-## Install from scratch
+### Install from scratch
 
 Follow the [install guide](/deploy/install). An Internet connection is required during installation.
 

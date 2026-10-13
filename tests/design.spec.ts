@@ -207,17 +207,30 @@ test('secondary menu: only the current section, flat, no group titles; none on p
   }
 });
 
-// #42: no half-empty cards, nothing clipped in the pill menu, wide tables and code scroll instead of squeezing.
-test('download: the card is filled across its width (no half-empty content card)', async ({ page }) => {
+// #42: the Download card has two real columns (stacked up to 900px), the pill menu wraps without clipping on phones,
+// and tables and code blocks scroll sideways instead of overflowing the page.
+test('download: two content columns side by side on wide screens, stacked on narrow ones, no chapter strip', async ({ page }) => {
   await page.goto('/download');
   const vp = page.viewportSize()!;
-  if (vp.width <= 800) return; // stacked on phones, a full-width column fills the card
-  const r = await page.evaluate(() => {
-    const card = document.querySelector('.prose')!.getBoundingClientRect();
-    const right = Math.max(...[...document.querySelectorAll('.prose p, .prose li, .prose h2, .prose .btn')].map((e) => e.getBoundingClientRect().right));
-    return { fill: (right - card.left) / card.width };
-  });
-  expect(r.fill).toBeGreaterThan(0.85);
+  const cols = await page.evaluate(() =>
+    [...document.querySelectorAll('.prose .dl-cols > *')].map((c) => {
+      const r = document.createRange();
+      r.selectNodeContents(c);
+      const t = r.getBoundingClientRect(); // the text and buttons themselves, not the block
+      return { x: t.left, right: t.right, y: t.top, w: t.width };
+    }),
+  );
+  expect(cols).toHaveLength(2);
+  expect(cols[1].w, 'second column has real content').toBeGreaterThan(150);
+  if (vp.width > 900) {
+    expect(cols[1].x).toBeGreaterThan(cols[0].right); // side by side
+    expect(Math.abs(cols[1].y - cols[0].y)).toBeLessThan(40);
+    const card = await page.locator('.prose').boundingBox();
+    expect(cols[1].right - card!.x).toBeGreaterThan(card!.width * 0.7); // the right side of the card is used
+  } else {
+    expect(cols[1].y).toBeGreaterThan(cols[0].y); // stacked
+  }
+  await expect(page.locator('main h2'), 'no chapter strip on /download').toHaveCount(0);
 });
 
 test('mobile: the secondary menu wraps, no pill is clipped', async ({ page }) => {
@@ -239,5 +252,5 @@ test('tables and code blocks scroll sideways instead of overflowing the page', a
   }));
   expect(r.over).toBeLessThanOrEqual(0);
   expect(r.ox.length).toBeGreaterThan(0);
-  for (const o of r.ox) expect(['auto', 'scroll', 'visible']).toContain(o);
+  for (const o of r.ox) expect(['auto', 'scroll']).toContain(o);
 });

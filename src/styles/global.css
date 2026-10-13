@@ -1108,10 +1108,13 @@ html[data-folded] .sidebar { top: 56px; } /* the bar is away, only the strip rem
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0 40px;
 }
-.prose .dl-cols h2:first-child {
-  margin-top: 0.8em;
+.prose .dl-cols h3 {
+  margin: 0.8em 0;
+  padding-top: 0.4em;
+  border-top: 1px solid var(--border);
+  font-size: 1.5em;
 }
-@media (max-width: 800px) {
+@media (max-width: 900px) {
   .prose .dl-cols {
     grid-template-columns: 1fr;
   }
