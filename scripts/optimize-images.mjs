@@ -17,7 +17,7 @@ const plan = {
   logo: [220], // shown at 110x48
   vbspam: [172], // shown at 86x129
 };
-const prose = [440, 1000]; // documentation screenshots: column is ~700 CSS px; 440 = gallery thumbnail (opens the 1000 px file)
+const prose = [440, 720, 1000]; // documentation screenshots: column is ~700 CSS px; 440 = gallery thumbnail (opens the 1000 px file); 720 feeds the docs srcset (phones, 1x desktop)
 
 for (const f of readdirSync(src)) {
   const { name } = parse(f);
