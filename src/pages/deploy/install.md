@@ -12,7 +12,7 @@ The simplest path is the customized [ISO image](https://sourceforge.net/projects
 > - Do not attempt to install on an existing system! You cannot have multiple postfix, spamassassin or clamav instances. Deploy Scrollout F1 on a **fresh** Debian system.
 > - Scrollout F1 does not run on OpenVZ (network configuration incompatibility).
 
-<!-- TODO(confirm): which Debian release does the current Scrollout F1 target? The 2023 archive says Debian 8 (last changelog entry 2018-04-03 is Debian 9). -->
+<!-- Note: the Debian release on this page is kept as in the 2023 archive (owner decision 2026-10-13). -->
 
 ## 1. Download Debian Server
 

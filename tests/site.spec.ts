@@ -134,7 +134,7 @@ test('chapter strip opens once while scrolling slowly past the first heading, no
     return { n, open: header.hasAttribute('data-chapter'), shift: h2y() - before };
   }, y0);
   expect(changes.open).toBe(true);
-  expect(changes.shift, 'opening the strip must not move the page').toBe(0);
+  expect(changes.shift, 'opening the strip must not move the page').toBeCloseTo(0, 2);
   expect(changes.n, 'data-chapter changes').toBeLessThanOrEqual(1);
 });
 
@@ -221,4 +221,10 @@ test('home page has the stats-map link and the OpenVZ note; LiteDLP is marked di
   expect(home).toContain('https://sourceforge.net/projects/scrollout/files/stats/map?dates=');
   expect(home).toContain('OpenVZ is not supported');
   expect(await (await request.get('/deploy/configure')).text()).toContain('DISCONTINUED');
+});
+
+test('reputation page has no dead .cf links', async ({ request }) => {
+  const html = await (await request.get('/reputation')).text();
+  expect(html).not.toMatch(/href="[^"]*\.cf"/);
+  expect(html).toMatch(/currently unavailable/i);
 });

@@ -1,0 +1,15 @@
+{
+  "extends": [],
+  "enabledManagers": ["npm", "dockerfile", "github-actions", "custom.regex"],
+  "dryRun": "lookup",
+  "onboarding": false,
+  "requireConfig": "optional",
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^Makefile$/", "/^make\\/.*\\.mk$/"],
+      "matchStrings": ["[A-Z_]+_IMAGE\\s*\\??=\\s*(?<depName>[^:\\s]+):(?<currentValue>[^\\s#]+)"],
+      "datasourceTemplate": "docker"
+    }
+  ]
+}
