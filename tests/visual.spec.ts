@@ -23,6 +23,8 @@ for (const theme of ['dark', 'light']) {
           return { sel, x: b.left + scrollX, y: b.top + scrollY, w: b.width, h: b.height };
         }),
       );
+      const cv = await page.$$eval('section.block', (els) => els.map((e) => getComputedStyle(e).contentVisibility));
+      expect(cv.filter((v) => v === 'auto'), 'sections must not skip painting').toEqual([]);
       const png = (await page.screenshot({ fullPage: true, scale: 'css' })).toString('base64');
       const spread = await page.evaluate(
         async ({ png, rects }) => {
