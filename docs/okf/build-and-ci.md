@@ -14,3 +14,14 @@ generated: { by: claude-code/sonnet-5.5, at: 2026-10-13T12:00:00Z }
 - **CI:** `.github/workflows/deploy.yml` on `main` runs the checks on a docker-in-runner, writes the GitHub step summary, then deploys on push.
 - **Azure auth:** OIDC, managed identity `sof1-website-uami-01`, federated credential for `refs/heads/main`, custom role limited to the Static Web App. No stored secrets.
 - **Releases:** tags on `main`; `v1.0.0` marks the old React site.
+- **Worktrees:** one per stream under `../website-wt/<stream>` on branch `wt/<stream>`, cut from `redesign/astro`. Give each its own container and ports so runs never collide:
+
+| Stream | Scope | `SITE_NAME` / `SITE_PORT` / `LH_PORT` |
+|---|---|---|
+| perf | Lighthouse, images, fonts, caching | `site-perf` / 4331 / 4341 |
+| deps | astro 7 upgrade, scans, workflows | `site-deps` / 4332 / 4342 |
+| content | Markdown pages, TODO(confirm) facts | `site-content` / 4333 / 4343 |
+| ui | navigation, header, forms, theme | `site-ui` / 4334 / 4344 |
+
+  Example: `make run test SITE_NAME=site-ui SITE_PORT=4334`. Merge one branch at a time with `--no-ff` after merging `redesign/astro` into it and a green run. Measure Lighthouse alone: it is CPU-sensitive.
+
