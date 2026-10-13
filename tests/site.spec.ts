@@ -163,7 +163,6 @@ for (const [path, field, to] of [
     await form.locator(`[name="${field}"]`).fill('example.com');
     await form.locator('input[required]:not([name="' + field + '"]):not([type=email])').evaluateAll((els) => els.forEach((e) => ((e as HTMLInputElement).value = 'x')));
     await form.locator('textarea[required]').evaluateAll((els) => els.forEach((e) => ((e as HTMLTextAreaElement).value = 'x')));
-    await form.locator('[name="Reply to"]').fill('a@example.com');
     await form.evaluate((f: HTMLFormElement) => f.dispatchEvent(new Event('submit', { cancelable: true })));
     await expect(form.locator('.form-status'), 'script-made submit is refused').toContainText('press the button again');
     await expect(form.locator('.fallback textarea')).toHaveValue('');
