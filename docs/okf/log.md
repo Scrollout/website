@@ -1,0 +1,12 @@
+# Directory Update Log
+
+## 2026-10-13
+* M6: server-side form declined; the form stays static (see M6).
+* Roadmap and tracker synced: M6 added; issues #21-#30 created (#24, #27, #28, #29 closed); progress comments on #6, #9-#14, #16; #11 closed.
+* Decision recorded in M2: the Static Web App keeps its Azure DevOps link; deploys come from GitHub Actions.
+* Safe Senders and Reputation get a static request form (mailto built in the browser); recipient still to be set.
+* Tracking: GitHub milestones M1-M5, labels (`type:`, `area:`, `prio:`, `status:`) and issues #1-#20 created from the roadmap.
+* Roadmap rewritten: M1 done; M2 CI/CD, M3 fixes, M4 content and M5 go-live planned from the session's requests.
+* Added [build and CI](build-and-ci.md); README rewritten for the Makefile targets, scanners and OIDC deploy; branch renamed `master` to `main`; tag `v1.0.0` marks the React site.
+* Redesign started: CRA/MUI replaced by a static Astro site; archived 2023 pages restored; deploy workflow moved to `main`/`dist`. See [M1](roadmap/m1.md).
+* Bundle created from the Orbit `okf-init` scaffold: root index, log, constitution (principles, doc rules), roadmap and the M1 plan.
