@@ -1,0 +1,148 @@
+name: Test and deploy to Azure Static Web App
+
+# 1. test:   build the hardened container image in the runner's Docker (docker-in-runner), run it,
+#            check it is rootless/read-only/cap-less, probe every page, then run the Playwright
+#            suite (Chromium, Firefox, WebKit, desktop + mobile) from the Playwright container.
+# 2. deploy: take dist/ out of that same tested image (so what is deployed is what was tested) and
+#            publish it to sof1-website-webApp-01 (sof1-website-rg-01). Only on push to main.
+#
+# Azure auth is OIDC: user-assigned managed identity sof1-website-uami-01 trusts this repo's main
+# branch (federated credential) and holds only the custom role "SOF1 Static Web App Deployer"
+# (staticSites/read + staticSites/listSecrets/action) on that one Static Web App. No stored secrets.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  SWA_NAME: sof1-website-webApp-01
+  SWA_RESOURCE_GROUP: sof1-website-rg-01
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      # the Playwright container mounts the workspace and uses these modules
+      - run: make install
+
+      - name: Build and start the hardened container
+        run: make run
+
+      - name: Container is rootless and locked down
+        run: make harden-check
+
+      - name: Probe every page
+        run: make test
+
+      # the next three run even if an earlier one failed, so the summary shows every result;
+      # each one still fails the job
+      - name: Headless browsers (9 parallel Playwright containers)
+        if: ${{ !cancelled() }}
+        run: make e2e-parallel
+
+      - name: Security scans
+        if: ${{ !cancelled() }}
+        run: make scan
+
+      - name: Lighthouse (own container and port)
+        if: ${{ !cancelled() }}
+        run: make lighthouse-ci
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker logs scrollout-site || true
+
+      - name: Keep reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: reports
+          path: |
+            reports/e2e
+            reports/scan
+            reports/lighthouse
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Keep screenshots and traces
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: playwright
+          path: |
+            screenshots
+            test-results
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Take dist/ from the tested image
+        if: github.event_name != 'pull_request'
+        run: |
+          id=$(docker create scrollout-site)
+          docker cp "$id":/usr/share/nginx/html ./dist
+          docker rm "$id"
+      - name: Upload site
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: site
+          path: dist
+          if-no-files-found: error
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # request the GitHub OIDC token
+      contents: read
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: site
+          path: dist
+
+      - name: Sign in to Azure (OIDC, managed identity)
+        uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Get the Static Web App deployment token
+        id: token
+        run: |
+          token=$(az staticwebapp secrets list -n "$SWA_NAME" -g "$SWA_RESOURCE_GROUP" --query properties.apiKey -o tsv)
+          echo "::add-mask::$token"
+          echo "value=$token" >> "$GITHUB_OUTPUT"
+
+      - name: Publish dist/
+        uses: Azure/static-web-apps-deploy@1a947af9992250f3bc2e68ad0754c0b0c11566c9 # v1
+        with:
+          azure_static_web_apps_api_token: ${{ steps.token.outputs.value }}
+          action: upload
+          app_location: dist
+          skip_app_build: true
+          api_location: ""
+          output_location: ""
