@@ -24,4 +24,4 @@ generated: { by: claude-code/sonnet-5.5, at: 2026-10-13T12:00:00Z }
 | ui | navigation, header, forms, theme | `site-ui` / 4334 / 4344 |
 
   Example: `make run test SITE_NAME=site-ui SITE_PORT=4334`. Merge one branch at a time with `--no-ff` after merging `redesign/astro` into it and a green run. Measure Lighthouse alone: it is CPU-sensitive.
-
+- **Lighthouse (relevant and short):** one page per template (home, `/deploy/configure`, `/safe-senders`); mobile is the median of 3 runs, desktop 1 run (it scores 100 with a wide margin); budgets unchanged (Performance, Accessibility, Best Practices, SEO, LCP, CLS, JS size). About 4 minutes. `make lighthouse-quick` does 1 run per page. Each run is capped by `LH_TIMEOUT` (900 s). Run it once per merge and in CI, alone on the machine; never in a retry loop.
