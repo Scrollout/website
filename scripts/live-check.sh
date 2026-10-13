@@ -17,12 +17,12 @@ has() { hdr "$1" | grep -qi -- "$2"; }
 for U in "$@"; do
   U=${U%/}
   echo "== $U"
-  # scrollout.net is the default domain; the www.scrolloutf1.com alias must 301 to the same path there, nothing else is checked on it
+  # scrollout.net is the default domain; the www.scrolloutf1.com alias must 301 to the same path there (exactly one Location), nothing else is checked on it
   case $U in *scrolloutf1.com*)
     for P in / /safe-senders; do
-      fetch "$U$P"; S=$(cat "$T/c"); L=$(hdr location)
-      [ "$S" = 301 ] && case $L in https://scrollout.net/*) true;; *) false;; esac
-      chk $? "$P -> 301 https://scrollout.net$P (got $S ${L:-no location})"
+      fetch "$U$P"; S=$(cat "$T/c"); L=$(hdr location); N=$(tr -d '\r' < "$T/h" | grep -ci '^location:')
+      [ "$S" = 301 ] && [ "$N" = 1 ] && [ "$L" = "${CANON%/}$P" ]
+      chk $? "$P -> 301 ${CANON%/}$P (got $S, $N Location: ${L:-none})"
     done
     continue;;
   esac
