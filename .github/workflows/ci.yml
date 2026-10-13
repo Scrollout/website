@@ -8,7 +8,7 @@ name: CI
 #              Covers rendering, links, content facts and axe accessibility (tests/site.spec.ts).
 #   test:      the aggregate gate: green only if every job above succeeded.
 # The heavy suites (every browser and device, Lighthouse, scanners) run in nightly.yml, not here.
-# Called by pr.yml (pull requests, which then offers the optional preview) and by deploy.yml (a deploy needs this
+# Called by pr.yml (pull requests) and by deploy.yml (a deploy needs this
 # gate green on the same commit). It asks for contents:read only, so every caller may stay at that level.
 
 on:
@@ -55,13 +55,14 @@ jobs:
         if: failure()
         run: docker logs scrollout-site || true
 
-      # kept on pull requests too: pr.yml's preview job deploys exactly this tested dist/
       - name: Take dist/ from the tested image
+        if: github.event_name != 'pull_request'
         run: |
           id=$(docker create scrollout-site)
           docker cp "$id":/usr/share/nginx/html ./dist
           docker rm "$id"
       - name: Upload site
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: site
