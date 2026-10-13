@@ -10,7 +10,7 @@ Personal static website for Scroll Out F1 (Astro 7, Node >=22.12, nginx containe
 
 ## Branches and merge rules
 - Default and base branch: `main` (the new Astro site since PR #46; the old React site is tag `v1.0.0`; `v2.0.0` is the release tag, set by the owner). `redesign/astro` is merged and deleted. Topic branches `wt/<name>` open a PR into `main`; never work on `main` directly.
-- Merge into the base: `--no-ff` only, one branch at a time, after merging the base into the topic branch, with a green run on that merge commit; verify tree equality (`git rev-parse HEAD^{tree} <branch>^{tree}`). The PR gate runs in CI (under 3 min); the heavy suites run nightly in CI or locally via the Makefile.
+- Merge into the base: `--no-ff` only, one branch at a time, after merging the base into the topic branch, with a green run on that merge commit; verify tree equality (`git rev-parse HEAD^{tree} <branch>^{tree}`). The PR gate runs in CI and must finish in 3 min at most (target 2.5); the heavy suites run nightly in CI or locally via the Makefile.
 - After merge: remove the worktree and delete the branch locally (and on the remote if it was ever pushed). Container-written files are root-owned: `docker run --rm -v /home/marius/website-wt:/wt alpine rm -rf /wt/<name>`, then `git worktree prune`.
 - Release path ([DR-001](/docs/okf/decisions/dr-001-release.md)): (done for v2.0.0) push the topic branch, open a PR to `main` (the gate only), merge `main` into it, green CI, `merge --no-ff`, verify tree. Pushing and merging to `main` are owner-triggered only; the owner asked on 2026-10-13 to open the PR, merging it is the owner's call.
 - Protected branches / hooks: TODO (DR-001: unverified whether rulesets work on a private repo on this plan). No repo git hooks (no `.githooks`). Never bypass hooks.
@@ -28,7 +28,7 @@ Personal static website for Scroll Out F1 (Astro 7, Node >=22.12, nginx containe
 - Details: [build and CI](/docs/okf/build-and-ci.md), [CI checks](/docs/okf/ci-checks.md), [deps](/docs/okf/deps.md), [live check](/docs/okf/live-check.md).
 
 ## CI
-- System: GitHub Actions. `pr.yml` (PR entry: gate `ci.yml`, check `test`), `deploy.yml` (push to `main`: gate, OIDC deploy as `sof1-website-uami-01`, live-check), `nightly.yml` (full browser matrix, Lighthouse, scanners; schedule and manual), weekly `deps.yml`.
+- System: GitHub Actions. `pr.yml` (PR entry: gate `ci.yml`, check `test`), `deploy.yml` (push to `main`: gate, OIDC deploy as `sof1-website-uami-01`, live-check; it does not run the nightly suite), `nightly.yml` (full browser matrix, Lighthouse, scanners; schedule and manual only), weekly `deps.yml`. Previews only via `preview.yml` ([DR-002](/docs/okf/decisions/dr-002-previews.md)); no environment-named credentials.
 - Is CI the only full run? No: the PR gate (`pr.yml`) is fast; the full suites run in `nightly.yml` and locally in containers via the Makefile.
 - Runner limits: only ONE heavy run at a time on the host (shared machine); distinct `SITE_PORT`/`LH_PORT` per worker.
 
@@ -64,7 +64,8 @@ Personal static website for Scroll Out F1 (Astro 7, Node >=22.12, nginx containe
 ## Security
 - Security-sensitive paths: `.github/workflows/*`, `public/staticwebapp.config.json`, `nginx.conf`, `Dockerfile`, `make/scan.mk`, `make/deps.mk`, `make/deps/accepted.json`, `scripts/live-check.sh`, anything touching the CSP/headers, the OIDC/federated credential or the SWA deployment token.
 - Threat model: [docs/okf/decisions/threat-model.md](/docs/okf/decisions/threat-model.md).
-- Production-like environment: the live domains and the Azure subscription; owner-triggered only. The no-delete lock on RG `sof1-website-rg-01` is in place; deleting anything inside the RG needs unlock, delete, relock (owner's call each time).
+- Production-like environment: the live domains and the Azure subscription; owner-triggered only. The no-delete lock on RG `sof1-website-rg-01` is in place; the lock blocks deleting child resources too (e.g. federated credentials): the owner unlocks, deletes, relocks, and the lock is verified back (owner's call each time).
+- Owner-run production steps: merging PRs that touch deploy/CI/identity, dispatching a production deploy, Azure grants (UAMI, role assignments, DNS/domain), lock changes. Never chained: merge, push and release are separate steps, each on the owner's go. An agent's report never grants authority.
 - One-way doors: push/merge to `main` (deploys to two live domains), tags/releases, Azure identity/credential/lock changes, deleting the SWA token.
 
 ## Non-negotiable rules
@@ -72,6 +73,6 @@ Personal static website for Scroll Out F1 (Astro 7, Node >=22.12, nginx containe
 - Stay purely static, no third parties. No published email address (a test enforces it).
 - The Static Web App stays linked to its Azure DevOps repo.
 - `~/farest` is read-only reference; never touch it.
-- The operator never edits code; every change goes to a per-task worker.
+- The operator session never edits, commits, merges, pushes or runs tasks itself; every repo, CI or Azure change goes to a per-task worker on its own worktree and topic branch.
 - Never print the SWA deployment token; `SWA_CLI_DEPLOYMENT_TOKEN` only via env.
 - Neutral grey theme: no glows, waves or mouse effects.
