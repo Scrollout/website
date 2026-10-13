@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-10-13
+* CI reshaped (Refs #47, #48, #49): `ci.yml` is the fast PR gate, heavy suites moved to `nightly.yml`, `deploy.yml` calls both and adds a live check; Lighthouse Chrome path and light-theme mobile tab bar contrast fixed. See [CI checks](ci-checks.md).
 * CI split into parallel jobs (Refs #47): `build` (image shared as artifact), 11 `e2e` runners (desktop and mobile sharded), `scan`, 4 `lighthouse` runners, aggregate `test` gate; new `make start`, `E2E_SHARD`, `LH_JOB_INDEX/LH_JOB_COUNT`; see [CI checks](ci-checks.md).
 * Header fold specs no longer fail on iPad under a shared CPU: software rendering takes seconds per frame there (blurred header at 2x, first frames most), so the specs wait for the first frames, scroll instantly and allow 20 s per fold step; not a regression of the strip overlay, the pre-overlay site fails the same at 1 CPU. Injecting `backdrop-filter: none` crashes the renderer, so it is not used.
 * Content cleanup (Refs #40, #17): all `TODO(confirm)` markers removed from `src` (owner decisions in [M4](roadmap/m4.md)); Reputation page states the `.cf` files are currently unavailable.

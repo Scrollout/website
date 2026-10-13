@@ -23,7 +23,7 @@ shard() {
   urls=""; for p in "$@"; do urls="$urls --collect.url=$base$p"; done
   timeout "$LH_TIMEOUT" docker run --rm --cpus="$LH_CPUS" --network host --ipc=host --user "$(id -u):$(id -g)" \
     -e HOME=/tmp -e "npm_config_cache=/work/$LH_OUT/.npm" -e CI=true -v "$PWD:/work" -w "/work/$dir" "$img" sh -c "
-      export CHROME_PATH=\$(ls /ms-playwright/chromium-*/chrome-linux/chrome | head -1)
+      export CHROME_PATH=\$(ls /ms-playwright/chromium-*/chrome-linux*/chrome | head -1)
       npx --yes $LHCI collect --config=/work/$cfg --collect.numberOfRuns=$runs $urls >collect.log 2>&1 || exit 2
       npx --yes $LHCI assert --config=/work/$cfg >assert.log 2>&1" 
 }
