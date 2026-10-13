@@ -28,7 +28,7 @@ Personal static website for Scroll Out F1 (Astro 7, Node >=22.12, nginx containe
 - Details: [build and CI](/docs/okf/build-and-ci.md), [CI checks](/docs/okf/ci-checks.md), [deps](/docs/okf/deps.md), [live check](/docs/okf/live-check.md).
 
 ## CI
-- System: GitHub Actions. `pr.yml` (PR entry: gate `ci.yml`, check `test`), `deploy.yml` (push to `main`: gate, OIDC deploy as `sof1-website-uami-01`, live-check, then `nightly.yml`), `nightly.yml` (full browser matrix, Lighthouse, scanners; schedule, manual, after deploy), weekly `deps.yml`.
+- System: GitHub Actions. `pr.yml` (PR entry: gate `ci.yml`, check `test`), `deploy.yml` (push to `main`: gate, OIDC deploy as `sof1-website-uami-01`, live-check), `nightly.yml` (full browser matrix, Lighthouse, scanners; schedule and manual), weekly `deps.yml`.
 - Is CI the only full run? No: the PR gate (`pr.yml`) is fast; the full suites run in `nightly.yml` and locally in containers via the Makefile.
 - Runner limits: only ONE heavy run at a time on the host (shared machine); distinct `SITE_PORT`/`LH_PORT` per worker.
 
