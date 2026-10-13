@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-10-13
+* Added [DR-001](decisions/dr-001-release.md), the [threat model](decisions/threat-model.md) and the [release runbook](runbook-release-rollback.md); deploy job now runs only on `main`; [M5](roadmap/m5.md) points to them.
 * CI workflow: parallelism sized from `nproc`, per-step result and elapsed time in the step summary, header comment refreshed, PR preview noted as an option ([build and CI](build-and-ci.md)).
 * Docs synced with the code: README (targets, forms, noindex), [build and CI](build-and-ci.md) (latest run), [architecture](architecture.md) (redirect, sitemap, reply-to, preview deploy, v1.0.0 comparison), milestone status lines for M2, M3, M6.
 * M6 UI verified: header no longer reflows while hiding, strip shows the current section only, secondary menu is one flat list per section, 62ch prose cap restored ([M6](roadmap/m6.md)).
