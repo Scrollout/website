@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-10-13
+* Flaky e2e fixed at the cause (low frame rate of software-rendered WebKit): specs emulate reduced motion, scroll checks are instant, the WebKit theme-toggle test gets `test.slow()` ([build and CI](build-and-ci.md)).
 * CI workflow: parallelism sized from `nproc`, per-step result and elapsed time in the step summary, header comment refreshed, PR preview noted as an option ([build and CI](build-and-ci.md)).
 * Docs synced with the code: README (targets, forms, noindex), [build and CI](build-and-ci.md) (latest run), [architecture](architecture.md) (redirect, sitemap, reply-to, preview deploy, v1.0.0 comparison), milestone status lines for M2, M3, M6.
 * M6 UI verified: header no longer reflows while hiding, strip shows the current section only, secondary menu is one flat list per section, 62ch prose cap restored ([M6](roadmap/m6.md)).

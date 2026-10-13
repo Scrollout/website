@@ -1,6 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { pages } from './pages';
 
+// Reduced motion: no transitions, no drifting orbs behind the blurred panels. Software-rendered WebKit under the
+// CPU cap otherwise drops to 2-5 fps, which stalls transitions (opacity checks) and slows every click.
+test.beforeEach(async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+});
+
 // Design balance: measurable layout rules, run on every device/viewport project.
 for (const path of pages) {
   test.describe(`design ${path}`, () => {
@@ -118,9 +124,10 @@ test('mobile: main navigation is a bottom tab bar with icons, thumb-sized, hides
     }
   };
   await edge();
-  await page.evaluate(() => window.scrollTo(0, 900));
+  // instant: the site scrolls smoothly, and a smooth scroll on throttled WebKit can start late or stall mid-way
+  await page.evaluate(() => window.scrollTo({ top: 900, behavior: 'instant' }));
   await expect(nav).toHaveCSS('opacity', '0', { timeout: 3000 }); // slides away while reading down
-  await page.evaluate(() => window.scrollTo(0, 500));
+  await page.evaluate(() => window.scrollTo({ top: 500, behavior: 'instant' }));
   await expect(nav).toHaveCSS('opacity', '1', { timeout: 3000 }); // returns on any upward scroll
   await page.waitForTimeout(800);
   await edge();
