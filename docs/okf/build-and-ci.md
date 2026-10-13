@@ -8,15 +8,15 @@ generated: { by: claude-code/sonnet-5.5, at: 2026-10-13T12:00:00Z }
 ---
 **TL;DR:** `make` drives everything locally and in CI; the tested image's `dist/` is what gets deployed to the free Static Web App.
 
-- **Stack:** Astro 7 static site (Node >=22.12, sharp 0.35, TypeScript 6), `dist/` output; config in `astro.config.mjs`, hosting headers in `public/staticwebapp.config.json`.
+- **Stack:** Astro 7 static site (Node >=22.12, sharp 0.35, TypeScript 6, Playwright 1.64.0 (pinned in `Makefile`), `npm audit` clean), `dist/` output; config in `astro.config.mjs`, hosting headers in `public/staticwebapp.config.json`.
 - **Container:** `Dockerfile` builds `dist/` and serves it with `nginx-unprivileged` (uid 101, port 8080). Used for testing only; Static Web Apps cannot run containers.
 - **Targets:** `run`, `test`, `harden-check`, `e2e` (Playwright container) in `Makefile`; `e2e-parallel` in `make/e2e-parallel.mk`; `scan` in `make/scan.mk`; `lighthouse` in `make/lighthouse.mk`. `make help` lists all.
 - **Parallel e2e:** `make/e2e-parallel.mk` runs one container per scope, each with `E2E_WORKERS=2` and `E2E_CPUS` = min(1.3, host CPUs) (9 scopes fit 12 cores); both can be overridden by env. CPU limits accept decimals. Slow specs set their own timeouts. Specs emulate reduced motion ([why](roadmap/m6.md#e2e-stability)). CSS is built with `cssTarget` Safari 15 so `-webkit-backdrop-filter` survives minification; `backdrop-filter` values are literals, as WebKit ignores `var()` in the prefixed property.
 - **CI:** `.github/workflows/deploy.yml` on `main` runs the checks on a docker-in-runner, sizes parallelism from `nproc` (`E2E_CPUS` cores/9 in 0.5-1.3, `E2E_WORKERS` 1 under 12 cores, `LH_SHARDS` cores/2 up to 4), runs every check even if one failed, writes results and elapsed times to the step summary, uploads reports even on failure, then deploys the tested image's `dist/` on push.
 - **Dependencies:** `make deps`, weekly in `deps.yml`: [dependency report](deps.md).
 - **Azure auth:** OIDC, managed identity `sof1-website-uami-01`, federated credential for `refs/heads/main`, custom role limited to the Static Web App. No stored secrets.
-- **Latest CI run:** scan 7/7 pass; e2e-parallel 9 scopes 5m34s with failures (since fixed); Lighthouse 13 pages 98-100 except `/screenshots` (size budget).
-- **Preview deploy:** see [architecture](architecture.md#preview-deploy). Not in the workflow; option: per-PR upload, closed with the PR.
+- **Latest CI run:** scan, e2e (9 scopes, ~5.5 min) and Lighthouse (12 pages, ~2.5 min) green; details in the log.
+- **Preview deploy:** see [architecture](architecture.md#preview-deploy). Not in the workflow (free-plan limits, owner's decision); option: per-PR upload, closed with the PR.
 - **Releases:** tags on `main`; `v1.0.0` marks the old React site.
 - **Worktrees:** one per stream under `../website-wt/<stream>` on branch `wt/<stream>`, cut from `redesign/astro`. Give each its own container and ports so runs never collide:
 

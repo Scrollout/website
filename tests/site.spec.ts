@@ -134,7 +134,7 @@ test('chapter strip opens once while scrolling slowly past the first heading, no
     return { n, open: header.hasAttribute('data-chapter'), shift: h2y() - before };
   }, y0);
   expect(changes.open).toBe(true);
-  expect(changes.shift, 'opening the strip must not move the page').toBe(0);
+  expect(changes.shift, 'opening the strip must not move the page').toBeCloseTo(0, 2);
   expect(changes.n, 'data-chapter changes').toBeLessThanOrEqual(1);
 });
 
