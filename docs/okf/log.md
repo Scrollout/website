@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-10-13
+* CI workflow: parallelism sized from `nproc`, per-step result and elapsed time in the step summary, header comment refreshed, PR preview noted as an option ([build and CI](build-and-ci.md)).
 * Docs synced with the code: README (targets, forms, noindex), [build and CI](build-and-ci.md) (latest run), [architecture](architecture.md) (redirect, sitemap, reply-to, preview deploy, v1.0.0 comparison), milestone status lines for M2, M3, M6.
 * M6 UI verified: header no longer reflows while hiding, strip shows the current section only, secondary menu is one flat list per section, 62ch prose cap restored ([M6](roadmap/m6.md)).
 * Lighthouse: `/screenshots` gallery serves 440 px WebP thumbnails that open the full image (page now ~118 KB mobile, ~130 KB desktop, was 270/332 KB); only budget-missing pages are repeated (3 runs); goal stated: whole site in a few minutes on a quiet machine ([build and CI](build-and-ci.md)).

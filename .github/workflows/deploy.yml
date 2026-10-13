@@ -1,8 +1,12 @@
 name: Test and deploy to Azure Static Web App
 
 # 1. test:   build the hardened container image in the runner's Docker (docker-in-runner), run it,
-#            check it is rootless/read-only/cap-less, probe every page, then run the Playwright
-#            suite (Chromium, Firefox, WebKit, desktop + mobile) from the Playwright container.
+#            check it is rootless/read-only/cap-less, probe every page, then run, each even if an
+#            earlier one failed: make e2e-parallel (9 Playwright scopes, one container each: browsers,
+#            devices, design balance), make scan (7 security scanners) and make lighthouse-ci (every
+#            sitemap page, mobile + desktop, own container and port). Parallelism is sized from the
+#            runner's cores. Each step writes its result and elapsed time to the step summary; reports
+#            are uploaded as artifacts even on failure.
 # 2. deploy: take dist/ out of that same tested image (so what is deployed is what was tested) and
 #            publish it to sof1-website-webApp-01 (sof1-website-rg-01). Only on push to main.
 #
@@ -31,7 +35,7 @@ env:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     permissions:
       contents: read
     steps:
@@ -46,28 +50,55 @@ jobs:
       # the Playwright container mounts the workspace and uses these modules
       - run: make install
 
+      # make/e2e-parallel.mk starts 9 containers; the defaults (2 workers, 1.3 CPUs) are tuned for 12 cores.
+      # CPU limits take decimals. Give each container nproc/9 CPUs (0.5 to 1.3), one worker below 9 cores.
+      # Lighthouse shards get 2 CPUs each (nproc/2 shards) and a longer per-shard timeout on small runners.
+      - name: Size parallelism to the runner
+        run: |
+          n=$(nproc)
+          cpus=$(awk -v n="$n" 'BEGIN { c = n / 9; if (c < 0.5) c = 0.5; if (c > 1.3) c = 1.3; printf "%.1f", c }')
+          workers=1; [ "$n" -ge 12 ] && workers=2
+          shards=$(( n / 2 )); [ "$shards" -ge 1 ] || shards=1; [ "$shards" -le 4 ] || shards=4
+          {
+            echo "E2E_CPUS=$cpus"
+            echo "E2E_WORKERS=$workers"
+            echo "LH_SHARDS=$shards"
+            echo "LH_TIMEOUT=$(( 1200 / shards ))"
+          } >> "$GITHUB_ENV"
+          echo "runner: $n cores, e2e $cpus cpus x $workers workers x 9, lighthouse $shards shards" | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Build and start the hardened container
         run: make run
 
       - name: Container is rootless and locked down
-        run: make harden-check
+        run: |
+          s=$SECONDS; rc=0; make harden-check || rc=$?
+          echo "- harden-check: exit $rc, $((SECONDS - s))s" >> "$GITHUB_STEP_SUMMARY"; exit $rc
 
       - name: Probe every page
-        run: make test
+        run: |
+          s=$SECONDS; rc=0; make test || rc=$?
+          echo "- probe every page: exit $rc, $((SECONDS - s))s" >> "$GITHUB_STEP_SUMMARY"; exit $rc
 
       # the next three run even if an earlier one failed, so the summary shows every result;
       # each one still fails the job
       - name: Headless browsers (9 parallel Playwright containers)
         if: ${{ !cancelled() }}
-        run: make e2e-parallel
+        run: |
+          s=$SECONDS; rc=0; make e2e-parallel || rc=$?
+          echo "- e2e-parallel (9 scopes): exit $rc, $((SECONDS - s))s" >> "$GITHUB_STEP_SUMMARY"; exit $rc
 
       - name: Security scans
         if: ${{ !cancelled() }}
-        run: make scan
+        run: |
+          s=$SECONDS; rc=0; make scan || rc=$?
+          echo "- scan: exit $rc, $((SECONDS - s))s" >> "$GITHUB_STEP_SUMMARY"; exit $rc
 
       - name: Lighthouse (own container and port)
         if: ${{ !cancelled() }}
-        run: make lighthouse-ci
+        run: |
+          s=$SECONDS; rc=0; make lighthouse-ci || rc=$?
+          echo "- lighthouse-ci: exit $rc, $((SECONDS - s))s" >> "$GITHUB_STEP_SUMMARY"; exit $rc
 
       - name: Show container logs on failure
         if: failure()
