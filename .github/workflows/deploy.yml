@@ -1,13 +1,9 @@
 name: Test and deploy to Azure Static Web App
 
-# 1. build:  build the hardened container image once, share it as an artifact (image), start it, check it
-#            is rootless/read-only/cap-less, probe every page. On push, also take dist/ out of that image.
-#    e2e:    one runner per Playwright scope (desktop and mobile split in two shards), image loaded from the
-#            artifact, workers and CPUs sized from the runner's cores.
-#    scan:   the 7 security scanners.   lighthouse: the sitemap split over 4 runners, mobile + desktop.
-#    test:   aggregate gate (the required check): green only if every job above is green.
-#    All jobs run in parallel after build; a failure cancels the rest (fail-fast), reports are artifacts.
-# 2. deploy: publish the tested image's dist/ to sof1-website-webApp-01 (sof1-website-rg-01). Only on push to main.
+# Push to main only. 1. ci: the PR gate (ci.yml) on this commit, which also puts the tested image's dist/ in
+# the artifact "site". 2. deploy: publish that dist/ to sof1-website-webApp-01 (sof1-website-rg-01), then
+# smoke-check both live domains. 3. full: the nightly suites (nightly.yml) once the deploy is done; they
+# never block the deploy.
 #
 # Azure auth is OIDC: user-assigned managed identity sof1-website-uami-01 trusts this repo's main
 # branch (federated credential) and holds only the custom role "SOF1 Static Web App Deployer"
@@ -16,227 +12,28 @@ name: Test and deploy to Azure Static Web App
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# a new push cancels the superseded PR run; main and deploy runs are never cancelled
+# never cancel a deploy
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
 
 env:
   SWA_NAME: sof1-website-webApp-01
   SWA_RESOURCE_GROUP: sof1-website-rg-01
-  PW_IMAGE: mcr.microsoft.com/playwright:v1.64.0-noble # keep equal to PW_VERSION in the Makefile
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-
-      - name: Build the hardened image once
-        run: make docker-build
-
-      - name: Share the image
-        run: docker save scrollout-site | gzip -1 > image.tar.gz
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: image
-          path: image.tar.gz
-          compression-level: 0
-          retention-days: 1
-          if-no-files-found: error
-
-      - name: Start the container
-        run: make start
-
-      - name: Container is rootless and locked down
-        run: |
-          s=$SECONDS; rc=0; make harden-check || rc=$?
-          echo "- harden-check: exit $rc, $((SECONDS - s))s" >> "$GITHUB_STEP_SUMMARY"; exit $rc
-
-      - name: Probe every page
-        run: |
-          s=$SECONDS; rc=0; make test || rc=$?
-          echo "- probe every page: exit $rc, $((SECONDS - s))s" >> "$GITHUB_STEP_SUMMARY"; exit $rc
-
-      - name: Show container logs on failure
-        if: failure()
-        run: docker logs scrollout-site || true
-
-      - name: Take dist/ from the tested image
-        if: github.event_name != 'pull_request'
-        run: |
-          id=$(docker create scrollout-site)
-          docker cp "$id":/usr/share/nginx/html ./dist
-          docker rm "$id"
-      - name: Upload site
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: site
-          path: dist
-          if-no-files-found: error
-
-  e2e:
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    strategy:
-      fail-fast: true
-      matrix:
-        include:
-          - { scope: desktop, shard: 1/2, name: desktop-1 }
-          - { scope: desktop, shard: 2/2, name: desktop-2 }
-          - { scope: mobile, shard: 1/2, name: mobile-1 }
-          - { scope: mobile, shard: 2/2, name: mobile-2 }
-          - { scope: firefox, shard: "", name: firefox }
-          - { scope: webkit, shard: "", name: webkit }
-          - { scope: iphone, shard: "", name: iphone }
-          - { scope: pixel, shard: "", name: pixel }
-          - { scope: ipad, shard: "", name: ipad }
-          - { scope: laptop, shard: "", name: laptop }
-          - { scope: wide, shard: "", name: wide }
-    name: e2e ${{ matrix.name }}
-    steps:
-      # start pulling the pinned Playwright image while the rest installs
-      - name: Pull the Playwright image in the background
-        run: nohup docker pull -q "$PW_IMAGE" > /dev/null 2>&1 &
-
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: 22
-          cache: npm
-      # the Playwright container mounts the workspace and uses these modules
-      - run: make install
-
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: image
-      - name: Load the image and start the container
-        run: |
-          docker load -i image.tar.gz
-          make start
-
-      - name: Size workers to the runner
-        run: |
-          n=$(nproc)
-          workers=1; [ "$n" -ge 4 ] && workers=3
-          cpus=$(( n > 1 ? n - 1 : 1 ))
-          echo "E2E_CPUS=$cpus" >> "$GITHUB_ENV"
-          echo "E2E_WORKERS=$workers" >> "$GITHUB_ENV"
-          echo "runner: $n cores, $cpus cpus x $workers workers" | tee -a "$GITHUB_STEP_SUMMARY"
-
-      - name: Playwright scope
-        env:
-          SCOPE: ${{ matrix.scope }}
-          SHARD: ${{ matrix.shard }}
-        run: make e2e-parallel E2E_SCOPES="$SCOPE" E2E_SHARD="$SHARD"
-
-      - name: Keep reports, screenshots and traces
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: e2e-${{ matrix.name }}
-          path: |
-            reports/e2e
-            screenshots
-            test-results
-          if-no-files-found: ignore
-          retention-days: 7
-
-  scan:
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-          fetch-depth: 0 # gitleaks scans the history
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: image
-      - run: docker load -i image.tar.gz
-      - name: Security scans
-        run: |
-          s=$SECONDS; rc=0; make scan || rc=$?
-          echo "- scan: exit $rc, $((SECONDS - s))s" >> "$GITHUB_STEP_SUMMARY"; exit $rc
-      - name: Keep reports
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: scan
-          path: reports/scan
-          if-no-files-found: ignore
-          retention-days: 7
-
-  lighthouse:
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    strategy:
-      fail-fast: true
-      matrix:
-        part: [0, 1, 2, 3]
-    name: lighthouse ${{ matrix.part }}/4
-    steps:
-      - name: Pull the Playwright image in the background
-        run: nohup docker pull -q "$PW_IMAGE" > /dev/null 2>&1 &
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: image
-      - name: Load the image and start the site on its own port
-        run: |
-          docker load -i image.tar.gz
-          make start SITE_NAME=lh-site SITE_PORT=4322
-      - name: Lighthouse (a quarter of the sitemap, mobile + desktop)
-        env:
-          PART: ${{ matrix.part }}
-        run: |
-          n=$(nproc); shards=$(( n / 2 )); [ "$shards" -ge 1 ] || shards=1; [ "$shards" -le 4 ] || shards=4
-          s=$SECONDS; rc=0
-          make lighthouse LH_PORT=4322 LH_JOB_INDEX="$PART" LH_JOB_COUNT=4 LH_SHARDS="$shards" LH_TIMEOUT=600 || rc=$?
-          echo "- lighthouse part $PART/4 ($shards shards): exit $rc, $((SECONDS - s))s" >> "$GITHUB_STEP_SUMMARY"; exit $rc
-      - name: Keep reports
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: lighthouse-${{ matrix.part }}
-          path: reports/lighthouse
-          if-no-files-found: ignore
-          retention-days: 7
-
-  # the required check: one name, green only if every job above is green
-  test:
-    needs: [build, e2e, scan, lighthouse]
-    if: ${{ always() }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    steps:
-      - name: All jobs succeeded
-        env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
-        run: |
-          echo "results: $RESULTS"
-          for r in $RESULTS; do [ "$r" = success ] || exit 1; done
+  ci:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
 
   deploy:
-    needs: test
+    needs: ci
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -271,3 +68,16 @@ jobs:
           skip_app_build: true
           api_location: ""
           output_location: ""
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Smoke-check both live domains
+        run: make live-check
+
+  full:
+    needs: deploy
+    permissions:
+      contents: read
+      issues: write
+    uses: ./.github/workflows/nightly.yml

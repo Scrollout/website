@@ -1,0 +1,136 @@
+name: CI
+
+# The PR gate, target under 3 minutes. Jobs run in parallel:
+#   container: build the hardened image, check it is rootless/read-only/cap-less, probe every page;
+#              on push (called from deploy.yml) also take dist/ out of the tested image for the deploy.
+#   e2e:       Playwright on the runner itself (cached browsers, no Docker-in-Docker), Chromium desktop and
+#              mobile, each in 2 shards, against the site served by nginx with the production config.
+#              Covers rendering, links, content facts and axe accessibility (tests/site.spec.ts).
+#   test:      the aggregate gate: green only if every job above succeeded.
+# The heavy suites (every browser and device, Lighthouse, scanners) run in nightly.yml, not here.
+# Also called by deploy.yml, so a deploy needs this gate green on the same commit.
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# cancel superseded PR runs only; the group name is fixed so a call from deploy.yml never collides
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Build and start the hardened container
+        run: make run
+
+      - name: Container is rootless and locked down
+        run: |
+          s=$SECONDS; rc=0; make harden-check || rc=$?
+          echo "- harden-check: exit $rc, $((SECONDS - s))s" >> "$GITHUB_STEP_SUMMARY"; exit $rc
+
+      - name: Probe every page
+        run: |
+          s=$SECONDS; rc=0; make test || rc=$?
+          echo "- probe every page: exit $rc, $((SECONDS - s))s" >> "$GITHUB_STEP_SUMMARY"; exit $rc
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker logs scrollout-site || true
+
+      - name: Take dist/ from the tested image
+        if: github.event_name != 'pull_request'
+        run: |
+          id=$(docker create scrollout-site)
+          docker cp "$id":/usr/share/nginx/html ./dist
+          docker rm "$id"
+      - name: Upload site
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: site
+          path: dist
+          if-no-files-found: error
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [desktop, mobile]
+        shard: [1, 2]
+    name: e2e ${{ matrix.project }} ${{ matrix.shard }}/2
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+
+      - name: Cache Playwright browsers
+        id: pw
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install Chromium
+        env:
+          HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          if [ "$HIT" = true ]; then npx playwright install-deps chromium; else npx playwright install --with-deps chromium; fi
+
+      - name: Build the site (type-check and astro build)
+        run: npm run build
+
+      - name: Serve dist/ with the production nginx config
+        run: |
+          docker run -d --name site -p 127.0.0.1:4321:8080 \
+            -v "$PWD/dist":/usr/share/nginx/html:ro -v "$PWD/nginx.conf":/etc/nginx/nginx.conf:ro \
+            nginxinc/nginx-unprivileged:1.30-alpine
+          timeout 30 sh -c 'until curl -fs -o /dev/null http://127.0.0.1:4321/; do sleep 1; done'
+
+      - name: Playwright
+        env:
+          PROJECT: ${{ matrix.project }}
+          SHARD: ${{ matrix.shard }}
+        run: npx playwright test --project="$PROJECT" --shard="$SHARD/2" --workers=2
+      - name: Keep traces and screenshots
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: e2e-${{ matrix.project }}-${{ matrix.shard }}
+          path: |
+            test-results
+            screenshots
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # the required check: one name, green only if every job above is green
+  test:
+    needs: [container, e2e]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: All jobs succeeded
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "results: $RESULTS"
+          for r in $RESULTS; do [ "$r" = success ] || exit 1; done
