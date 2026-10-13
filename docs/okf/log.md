@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-10-13
+* Rollback rehearsal on `preview` passed (old site served, new build restored); [runbook](runbook-release-rollback.md) now has the exact old-dist build, checksum and SWA CLI requirements; production rollback and `reset-api-key` test still pending, [DR-001](decisions/dr-001-release.md) stays `draft`.
 * Flaky e2e fixed at the cause (low frame rate of software-rendered WebKit): specs emulate reduced motion, scroll checks are instant, the WebKit theme-toggle test gets `test.slow()` ([build and CI](build-and-ci.md)).
 * Added [DR-001](decisions/dr-001-release.md), the [threat model](decisions/threat-model.md) and the [release runbook](runbook-release-rollback.md); deploy job now runs only on `main`; [M5](roadmap/m5.md) points to them.
 * CI workflow: parallelism sized from `nproc`, per-step result and elapsed time in the step summary, header comment refreshed, PR preview noted as an option ([build and CI](build-and-ci.md)).

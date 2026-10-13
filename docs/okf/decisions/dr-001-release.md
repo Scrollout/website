@@ -6,7 +6,7 @@ tags: [decision, release]
 status: draft
 generated: { by: claude-code/sonnet-5.5, at: 2026-10-13T14:00:00Z }
 ---
-**TL;DR:** Ship via topic-branch PR and `merge --no-ff`, roll back with the CLI, tag `v2.0.0` only after the post-deploy checks pass on both domains. Status becomes `stable` once the rollback rehearsal passes. Steps: [runbook](/runbook-release-rollback.md). Risks: [threat model](threat-model.md).
+**TL;DR:** Ship via topic-branch PR and `merge --no-ff`, roll back with the CLI, tag `v2.0.0` only after the post-deploy checks pass on both domains. The `preview` rehearsal passed on 2026-10-13; status stays `draft` until the production rollback command and the `reset-api-key` test with the lock on are run. Steps: [runbook](/runbook-release-rollback.md). Risks: [threat model](threat-model.md).
 
 ## Decisions
 Decided by /decide; the tech lead adopted all five (confidence high to medium).
