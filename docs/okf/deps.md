@@ -1,0 +1,15 @@
+---
+type: Reference
+title: Dependency report (make deps)
+description: Token-free vulnerability and outdated-dependency report that runs locally and weekly in CI.
+tags: [ci, docker, security]
+status: draft
+generated: { by: claude-code/sonnet-5.5, at: 2026-10-13T16:00:00Z }
+---
+**TL;DR:** `make deps` replaces Dependabot: OSV-Scanner finds vulnerabilities, a Renovate dry-run lists updates; all in pinned containers, no server, account or token.
+
+- **Vulnerabilities:** OSV-Scanner scans `package-lock.json` and, after `docker pull` + `docker save`, each base image of the `Dockerfile` (`scan image --archive`). It fails only for production dependencies and base images; dev-only advisories (e.g. Playwright, pinned to the container) are listed and flagged non-failing, like `npm audit --omit=dev` in `make scan`.
+- **Outdated (never fails):** Renovate `--platform=local` with `dryRun: lookup` and `make/deps/renovate.json` covers npm, Dockerfile `FROM` and `*_IMAGE ?= name:tag` lines in `Makefile` and `make/*.mk`. Renovate needs a token for GitHub Actions, so `scripts/deps-actions.sh` lists SHA-pinned actions with `git ls-remote --tags` (latest tag, moved pin, newer major).
+- **Output:** `reports/deps/` (git-ignored): `osv.json`, `osv.md`, `outdated.md`, `summary.md`, raw tool files and logs. `summary.md` is appended to `$GITHUB_STEP_SUMMARY` when set; a short table is printed. Merging and the exit code live in `scripts/deps-summary.mjs`.
+- **CI:** `.github/workflows/deps.yml` runs weekly (Monday 05:00 UTC) and on demand with `contents: read` only, uploads `reports/deps`; it opens no issues or pull requests. A red run means a production or base-image vulnerability.
+- **Pins:** images are set in `make/deps.mk` (`OSV_IMAGE`, `RENOVATE_IMAGE`, `GITIMG`); the report itself lists newer tags for them. Takes about 1.5 minutes.

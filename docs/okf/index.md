@@ -11,5 +11,6 @@ Load an area index, then **one** doc. Do not load whole folders.
 * [Release and rollback runbook](runbook-release-rollback.md) - release, rollback rehearsal, token reset and post-deploy checks. Load when releasing or rolling back.
 * [Website architecture](architecture.md) - structure, build, test and hosting flow with a diagram. Load to understand how the pieces fit.
 * [Build, test and CI](build-and-ci.md) - container, Makefile targets, scanners and the deploy workflow. Load when changing the build, tests or pipeline.
+* [Dependency report](deps.md) - `make deps`: OSV-Scanner vulnerabilities and Renovate dry-run updates, weekly in CI. Load when checking or updating dependencies.
 * [Live check](live-check.md) - `make live-check`, the curl smoke test of deployed URLs. Load when verifying a preview or production deploy.
 * [Change log](log.md) - newest-first bundle history. Load to see what changed in the docs.

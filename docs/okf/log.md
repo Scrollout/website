@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-10-13
+* Added `make deps` and the weekly `deps.yml` workflow: a token-free Dependabot alternative (OSV-Scanner + Renovate dry-run + SHA-pinned actions via `git ls-remote`), documented in [dependency report](deps.md) and [build and CI](build-and-ci.md).
 * Added `make live-check` (curl-only PASS/FAIL smoke test of live URLs) and its [doc](live-check.md); runbook post-deploy checklist points to it (Refs #25).
 * Issue #41: Playwright 1.49.1 -> 1.64.0 (`package.json`, `Makefile`, `scripts/lighthouse-site.sh`); full `npm audit` now 0 vulnerabilities, the accepted dev advisory is gone ([build and CI](build-and-ci.md)).
 * Issue #40 safe items: LiteDLP marked discontinued (configure page, features list), SourceForge stats-map link and OpenVZ note on the home page, `public/manifest.json` restored ([M4](roadmap/m4.md)).
