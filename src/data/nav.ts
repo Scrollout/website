@@ -6,6 +6,8 @@ export interface NavLink {
 
 export interface NavGroup {
   title: string;
+  match: string[]; // path prefixes that belong to this section
+  menu: boolean; // show the secondary menu for this section
   links: NavLink[];
 }
 
@@ -19,6 +21,8 @@ export const topNav: NavLink[] = [
 export const docsNav: NavGroup[] = [
   {
     title: 'Deploy',
+    match: ['/deploy'],
+    menu: true,
     links: [
       { label: 'Install', href: '/deploy/install' },
       { label: 'Configure', href: '/deploy/configure' },
@@ -28,6 +32,8 @@ export const docsNav: NavGroup[] = [
   },
   {
     title: 'Free services',
+    match: ['/safe-senders', '/reputation', '/pyzor'],
+    menu: true,
     links: [
       { label: 'Safe Senders', href: '/safe-senders' },
       { label: 'Reputation (RBL)', href: '/reputation' },
@@ -36,6 +42,8 @@ export const docsNav: NavGroup[] = [
   },
   {
     title: 'Project',
+    match: ['/download', '/screenshots', '/credits', '/license'],
+    menu: false, // reachable from the top nav and the footer
     links: [
       { label: 'Download', href: '/download' },
       { label: 'Screenshots', href: '/screenshots' },
