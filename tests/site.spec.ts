@@ -215,3 +215,10 @@ test('request form honeypot: a filled hidden field does nothing', async ({ page 
   await form.evaluate((f: HTMLFormElement) => f.dispatchEvent(new Event('submit', { cancelable: true })));
   await expect(form.locator('.fallback textarea')).toHaveValue('');
 });
+
+test('home page has the stats-map link and the OpenVZ note; LiteDLP is marked discontinued', async ({ request }) => {
+  const home = await (await request.get('/')).text();
+  expect(home).toContain('https://sourceforge.net/projects/scrollout/files/stats/map?dates=');
+  expect(home).toContain('OpenVZ is not supported');
+  expect(await (await request.get('/deploy/configure')).text()).toContain('DISCONTINUED');
+});

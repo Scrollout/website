@@ -63,9 +63,9 @@ To use the feeder:
 >
 > **Tip 3:** never whitelist public email providers (yahoo, gmail, hotmail and so on); that lets a large number of spammers send you junk. If you did, find spam originating from those domains and drag it into the BAD folder.
 
-### LiteDLP
+### LiteDLP (DISCONTINUED)
 
-LiteDLP can:
+LiteDLP (discontinued) can:
 
 - **Block files by MD5 signature.** A modified file is not blocked, so this suits files that content filters cannot catch and that are rarely modified: sensitive personal pictures, designs, scanned documents without text and so on.
 - **Detect and block keywords and phrases** in MS Word, Excel, PowerPoint, PDF and scanned documents containing text.
