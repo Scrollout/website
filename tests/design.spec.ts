@@ -137,15 +137,34 @@ test('header: elevates, folds away on scroll down while the chapter strip rolls,
   await expect(h).toHaveAttribute('data-elevated', '');
   await expect(h).toHaveAttribute('data-hidden', '');
   await expect(h.locator('.brand')).toHaveCSS('opacity', '0', { timeout: 3000 });
+  // the strip appears once a chapter is in view
+  await page.locator('main h2').first().evaluate((e) => e.scrollIntoView());
   await expect(h.locator('.chapter')).toHaveCSS('opacity', '1', { timeout: 3000 });
+  await expect(h.locator('.roll span:not([class^=out])')).toHaveText(chapters[0].trim(), { timeout: 3000 });
   // scrolling to a chapter makes the strip name it
   const target = chapters[chapters.length - 1].trim();
   await page.locator('main h2', { hasText: target }).last().evaluate((e) => e.scrollIntoView());
   await expect(h.locator('.roll span:not([class^=out])')).toHaveText(target, { timeout: 3000 });
-  await expect(h.locator('.chapter-page')).toHaveText(/Install/);
+  await expect(h.locator('.chapter-page, .chapter-sep'), 'strip shows the section only, no path').toHaveCount(0);
   await page.evaluate(() => window.scrollBy(0, -150));
   await expect(h).not.toHaveAttribute('data-hidden', '');
   await expect(h.locator('.brand')).toHaveCSS('opacity', '1', { timeout: 3000 });
   await page.keyboard.press('Tab');
   await expect(h).not.toHaveAttribute('data-hidden', '');
+});
+
+test('secondary menu: only the current section, flat, no group titles; none on project pages', async ({ page }) => {
+  const labels = async (path: string) => {
+    await page.goto(path);
+    return (await page.locator('.sidebar a').allTextContents()).map((t) => t.trim());
+  };
+  expect(await labels('/deploy/install')).toEqual(['Install', 'Configure', 'Update', 'Tips & Tricks']);
+  expect(await labels('/reputation')).toEqual(['Safe Senders', 'Reputation (RBL)', 'Pyzor']);
+  await expect(page.locator('.sidebar h2')).toHaveCount(0);
+  await expect(page.locator('.sidebar a[aria-current=page]')).toHaveText('Reputation (RBL)');
+  expect(await labels('/deploy/bitdefender')).toEqual(['Install', 'Configure', 'Update', 'Tips & Tricks']); // hidden page, same section
+  for (const p of ['/download', '/screenshots', '/credits', '/license']) {
+    await page.goto(p);
+    await expect(page.locator('.sidebar'), p).toHaveCount(0);
+  }
 });

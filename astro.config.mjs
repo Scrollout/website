@@ -8,6 +8,7 @@ export default defineConfig({
   trailingSlash: 'ignore',
   build: { format: 'directory' },
   // never inline scripts: the Content-Security-Policy is script-src 'self'
-  vite: { build: { assetsInlineLimit: 0 } },
+  // cssTarget makes the minifier add -webkit-backdrop-filter (Safari < 18 only knows the prefixed form); otherwise it drops it
+  vite: { build: { assetsInlineLimit: 0, cssTarget: ['safari15', 'chrome100', 'firefox100'] } },
   markdown: { shikiConfig: { theme: 'github-dark' } },
 });

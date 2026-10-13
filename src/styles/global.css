@@ -43,7 +43,6 @@
   --shadow-3: 0 2px 4px rgba(0, 0, 0, 0.24), 0 8px 20px rgba(0, 0, 0, 0.2);
   --radius: 10px;
   --max: 1120px;
-  --mica: blur(30px) saturate(125%);
   --acrylic-tint: rgba(44, 44, 44, 0.62);
   --acrylic-luma: rgba(255, 255, 255, 0.045);
   --acrylic-stroke: rgba(255, 255, 255, 0.10);
@@ -137,63 +136,6 @@ img {
 
 .muted {
   color: var(--muted);
-}
-
-/* header */
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-}
-.bar {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  min-height: 60px;
-  flex-wrap: wrap;
-}
-.brand img {
-  display: block;
-  height: 40px;
-  width: auto;
-}
-.site-header nav {
-  flex: 1;
-}
-.site-header ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  gap: 4px;
-  flex-wrap: wrap;
-}
-.site-header nav a {
-  display: block;
-  padding: 8px 12px;
-  border-radius: 8px;
-  color: var(--text);
-  text-decoration: none;
-  font-weight: 500;
-}
-.site-header nav a:hover {
-  background: var(--surface-2);
-}
-.site-header nav a[aria-current='page'] {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-.icon-btn {
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  border-radius: 8px;
-  width: 38px;
-  height: 38px;
-  font-size: 18px;
-  cursor: pointer;
 }
 
 /* buttons */
@@ -372,20 +314,16 @@ th {
   padding-top: 28px;
   padding-bottom: 56px;
 }
+.docs.single {
+  grid-template-columns: minmax(0, 1fr);
+}
 .sidebar {
   position: sticky;
-  top: 76px;
+  top: 112px; /* below the header bar and the chapter strip */
   align-self: start;
-  max-height: calc(100vh - 92px);
+  max-height: calc(100vh - 128px);
   overflow: auto;
   font-size: 0.95rem;
-}
-.sidebar h2 {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  margin: 16px 0 6px;
 }
 .sidebar ul {
   list-style: none;
@@ -412,15 +350,6 @@ th {
     grid-template-columns: 1fr;
     gap: 8px;
   }
-  .sidebar {
-    position: static;
-    max-height: none;
-  }
-  .sidebar ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-  }
 }
 
 .prose {
@@ -432,7 +361,8 @@ th {
 }
 .prose > p,
 .prose > ul,
-.prose > ol {
+.prose > ol,
+.prose > blockquote {
   max-width: 62ch;
 }
 
@@ -557,7 +487,6 @@ th {
 }
 
 /* ---- Mica surfaces + elevation ---- */
-.site-header,
 .stat,
 .card,
 .feature-group,
@@ -565,14 +494,7 @@ th {
 .prose,
 table,
 .sidebar a[aria-current='page'] {
-  -webkit-backdrop-filter: blur(30px) saturate(125%); /* literal: WebKit ignores var() here */
-  backdrop-filter: var(--mica);
-}
-
-.site-header {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  box-shadow: var(--shadow-1);
+  backdrop-filter: blur(30px) saturate(125%); /* literal, not a var(): the minifier prefixes it, and WebKit ignores var() in the prefixed form */
 }
 
 .stat,
@@ -639,12 +561,7 @@ tr:last-child th {
 }
 .btn.secondary {
   background: var(--surface);
-  -webkit-backdrop-filter: blur(30px) saturate(125%); /* literal: WebKit ignores var() here */
-  backdrop-filter: var(--mica);
-}
-
-.icon-btn {
-  background: var(--surface-2);
+  backdrop-filter: blur(30px) saturate(125%); /* literal, not a var(): the minifier prefixes it, and WebKit ignores var() in the prefixed form */
 }
 
 .prose img {
@@ -760,9 +677,6 @@ tr:last-child th {
   pointer-events: none;
   background: linear-gradient(180deg, var(--frost-top), var(--frost-bottom));
 }
-.site-header {
-  box-shadow: var(--shadow-1), inset 0 -1px 0 var(--edge-light);
-}
 .btn {
   position: relative;
   box-shadow: var(--shadow-1);
@@ -789,11 +703,6 @@ h3,
 .hero h1 {
   font-weight: 700;
   letter-spacing: -0.035em;
-}
-.eyebrow,
-.sidebar h2 {
-  letter-spacing: 0.1em;
-  font-weight: 600;
 }
 .site-header nav a,
 .btn,
@@ -881,9 +790,6 @@ section.block > .sub {
 .prose {
   padding: 40px clamp(20px, 4vw, 48px) 48px;
 }
-.prose > :not(pre):not(table):not(.gallery):not(img):not(ul.changelog) {
-  max-width: 74ch;
-}
 @media (max-width: 900px) {
   .cards.three {
     grid-template-columns: repeat(2, 1fr);
@@ -904,7 +810,7 @@ section.block > .sub {
   }
 }
 
-.site-header nav a[aria-current='page'],
+
 .sidebar a[aria-current='page'] {
   color: var(--text);
 }
@@ -950,8 +856,7 @@ section.block > .sub {
   margin: 0 0 var(--space-section);
   padding: 0;
   background: var(--surface);
-  -webkit-backdrop-filter: blur(30px) saturate(125%); /* literal: WebKit ignores var() here */
-  backdrop-filter: var(--mica);
+  backdrop-filter: blur(30px) saturate(125%); /* literal, not a var(): the minifier prefixes it, and WebKit ignores var() in the prefixed form */
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-1), inset 0 1px 0 var(--edge-light);
@@ -1021,14 +926,6 @@ section.block > .sub {
   }
 }
 
-/* sidebar group labels: sentence case */
-.sidebar h2 {
-  text-transform: none;
-  letter-spacing: 0;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--muted);
-}
 .eyebrow {
   display: none;
 }
@@ -1044,8 +941,7 @@ section.block > .sub {
   margin: 0;
   padding: 8px;
   background: var(--surface);
-  -webkit-backdrop-filter: blur(30px) saturate(125%); /* literal: WebKit ignores var() here */
-  backdrop-filter: var(--mica);
+  backdrop-filter: blur(30px) saturate(125%); /* literal, not a var(): the minifier prefixes it, and WebKit ignores var() in the prefixed form */
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-2), inset 0 1px 0 var(--edge-light);
@@ -1074,8 +970,7 @@ section.block > .sub {
   background: var(--acrylic-tint);
   border: 1px solid var(--acrylic-stroke);
   border-radius: 8px;
-  -webkit-backdrop-filter: blur(30px) saturate(125%); /* literal: WebKit ignores var() here */
-  backdrop-filter: var(--mica);
+  backdrop-filter: blur(30px) saturate(125%); /* literal, not a var(): the minifier prefixes it, and WebKit ignores var() in the prefixed form */
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18), 0 0 1px rgba(0, 0, 0, 0.5);
 }
 /* luminosity layer: lifts the tint so the blurred backdrop reads as frosted rather than dark */
@@ -1098,12 +993,6 @@ section.block > .sub {
 .card:hover {
   transform: none;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22), 0 0 1px rgba(0, 0, 0, 0.5);
-}
-.site-header {
-  background: var(--acrylic-tint);
-  border-bottom: 1px solid var(--acrylic-stroke);
-  -webkit-backdrop-filter: blur(30px) saturate(125%); /* literal: WebKit ignores var() here */
-  backdrop-filter: var(--mica);
 }
 
 .cards.two {
@@ -1142,20 +1031,79 @@ section.block > .sub {
 .mail-form .field > label { font-weight: 500; }
 .mail-form .field-hint { color: var(--muted); font-size: 0.875rem; line-height: 1.45; }
 
-/* mobile navigation: bottom tab bar with icons; docs sidebar as one scrolling strip */
+/* ---- Header and navigation ----
+   Wide: brand, links and theme toggle in a bar, plus a chapter strip once you scroll. Reading down, the bar fades and
+   slides out of view (the header's sticky offset moves, so the page never reflows and no phantom scroll is produced);
+   the chapter strip stays. Any upward scroll, Tab or keyboard focus brings the bar back.
+   Phones (<= 800px): the links become a fixed bottom tab bar with icons that follows the same hide/return rule. */
+:root { --bar-h: 60px; }
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--acrylic-tint);
+  border-bottom: 1px solid var(--acrylic-stroke);
+  -webkit-backdrop-filter: blur(30px) saturate(125%); /* literal: WebKit ignores var() here */
+  backdrop-filter: blur(30px) saturate(125%);
+  box-shadow: var(--shadow-1), inset 0 -1px 0 var(--edge-light);
+  transition: box-shadow 0.4s ease, top 0.7s ease;
+}
+.site-header[data-elevated] { box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18), 0 8px 24px rgba(0, 0, 0, 0.16); }
+:root[data-theme='light'] .site-header[data-elevated] { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 6px 20px rgba(0, 0, 0, 0.08); }
+.site-header[data-hidden]:not(:has(:focus-visible)) { top: calc(-1 * var(--bar-h)); }
+
+.sidebar { transition: top 0.7s ease; }
+body:has(.site-header[data-hidden]:not(:has(:focus-visible))) .sidebar { top: 56px; } /* the bar is away, only the strip remains */
+
+.bar { display: flex; align-items: center; gap: 16px; min-height: var(--bar-h); }
+.bar > * { transition: opacity 0.7s ease; }
+.site-header[data-hidden]:not(:has(:focus-visible)) .bar > * { opacity: 0; pointer-events: none; }
+.brand img { display: block; height: 40px; width: auto; }
+.site-header nav { flex: 1; }
+.site-header ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; }
+.site-header nav a {
+  display: block;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+}
+.site-header nav a:hover { background: var(--surface-2); }
+.site-header nav a[aria-current='page'] { background: var(--accent-soft); }
+.icon-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  border-radius: 8px;
+  width: 38px;
+  height: 38px;
+  font-size: 18px;
+  cursor: pointer;
+}
 .tab-icon { display: none; }
+
+.chapter { max-height: 0; overflow: hidden; opacity: 0; transition: max-height 0.5s ease, opacity 0.5s ease; }
+.site-header[data-chapter] .chapter { max-height: 44px; opacity: 1; }
+.chapter-in { display: flex; align-items: center; gap: 8px; height: 40px; font-size: 0.875rem; white-space: nowrap; }
+.roll { position: relative; flex: 1; min-width: 0; height: 1.5em; overflow: hidden; font-weight: 600; }
+.roll > span { position: absolute; left: 0; right: 0; top: 0; overflow: hidden; text-overflow: ellipsis; }
+.roll > .in-down { animation: roll-in-down 0.45s ease both; }
+.roll > .out-down { animation: roll-out-down 0.45s ease both; }
+.roll > .in-up { animation: roll-in-up 0.45s ease both; }
+.roll > .out-up { animation: roll-out-up 0.45s ease both; }
+@keyframes roll-in-down { from { transform: translateY(100%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes roll-out-down { from { transform: none; opacity: 1; } to { transform: translateY(-100%); opacity: 0; } }
+@keyframes roll-in-up { from { transform: translateY(-100%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes roll-out-up { from { transform: none; opacity: 1; } to { transform: translateY(100%); opacity: 0; } }
+
 @media (max-width: 800px) {
-  .bar { flex-wrap: nowrap; gap: 8px; min-height: 56px; }
+  :root { --bar-h: 56px; }
+  .bar { gap: 8px; }
   .brand { margin-right: auto; }
   .brand img { height: 32px; }
   body { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
-  /* backdrop-filter or transform on the header would trap the fixed tab bar inside it */
-  .site-header {
-    background: var(--surface-solid);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    transform: none;
-  }
+  /* backdrop-filter on the header would trap the fixed tab bar inside it */
+  .site-header { background: var(--surface-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .site-header nav {
     position: fixed;
     left: 0;
@@ -1165,12 +1113,13 @@ section.block > .sub {
     flex: none;
     background: var(--acrylic-tint);
     border-top: 1px solid var(--acrylic-stroke);
-    -webkit-backdrop-filter: blur(30px) saturate(125%); /* literal: WebKit ignores var() here */
-    backdrop-filter: var(--mica);
+    backdrop-filter: blur(30px) saturate(125%); /* literal, not a var(): the minifier prefixes it, and WebKit ignores var() in the prefixed form */
     box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.18);
     padding-bottom: env(safe-area-inset-bottom);
+    transition: transform 0.7s ease, opacity 0.7s ease;
   }
-  .site-header nav ul { flex-wrap: nowrap; gap: 0; padding: 0; }
+  .site-header[data-hidden]:not(:has(:focus-visible)) nav { transform: translateY(110%); }
+  .site-header ul { gap: 0; }
   .site-header nav li { flex: 1; min-width: 0; }
   .site-header nav a {
     display: flex;
@@ -1189,63 +1138,15 @@ section.block > .sub {
   .site-header nav a span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .site-header nav a[aria-current='page'] { background: transparent; color: var(--accent); font-weight: 600; }
   .tab-icon { display: block; }
-  .sidebar {
-    display: flex;
-    gap: 4px;
-    overflow-x: auto;
-    padding: 8px 0 12px;
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
-  }
+
+  /* docs sidebar: one swipeable strip of pills */
+  .sidebar { position: static; max-height: none; transition: none; display: flex; gap: 4px; overflow-x: auto; padding: 8px 0 12px; scroll-snap-type: x proximity; scrollbar-width: none; }
   .sidebar::-webkit-scrollbar { display: none; }
-  .sidebar section { display: contents; }
-  .sidebar h2 { display: none; }
-  .sidebar ul { display: contents; }
-  .sidebar li { flex: none; scroll-snap-align: start; }
-  .sidebar a {
-    padding: 10px 14px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    white-space: nowrap;
-  }
-}
-
-/* header: elevation once scrolled. Reading down, the bar (logo, links, theme) fades and folds away slowly and the
-   chapter strip stays to show where you are; any upward scroll brings the bar back. */
-.site-header { transition: box-shadow 0.4s ease; }
-.site-header[data-elevated] { box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18), 0 8px 24px rgba(0, 0, 0, 0.16); }
-:root[data-theme='light'] .site-header[data-elevated] { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 6px 20px rgba(0, 0, 0, 0.08); }
-
-.bar { max-height: 120px; transition: max-height 0.7s ease, min-height 0.7s ease; }
-.bar > * { transition: opacity 0.7s ease; }
-.site-header[data-hidden]:not(:focus-within) .bar { max-height: 0; min-height: 0; overflow: hidden; }
-.site-header[data-hidden]:not(:focus-within) .bar > * { opacity: 0; pointer-events: none; }
-
-.chapter { max-height: 0; overflow: hidden; opacity: 0; transition: max-height 0.5s ease, opacity 0.5s ease; }
-.site-header[data-chapter] .chapter { max-height: 44px; opacity: 1; }
-.chapter-in { display: flex; align-items: center; gap: 8px; height: 40px; font-size: 0.875rem; white-space: nowrap; }
-.chapter-page { color: var(--muted); flex: none; }
-.chapter-sep { color: var(--muted); flex: none; }
-.chapter-in[data-empty] .chapter-sep { display: none; }
-.roll { position: relative; flex: 1; min-width: 0; height: 1.5em; overflow: hidden; font-weight: 600; }
-.roll > span { position: absolute; left: 0; right: 0; top: 0; overflow: hidden; text-overflow: ellipsis; }
-.roll > .in-down { animation: roll-in-down 0.45s ease both; }
-.roll > .out-down { animation: roll-out-down 0.45s ease both; }
-.roll > .in-up { animation: roll-in-up 0.45s ease both; }
-.roll > .out-up { animation: roll-out-up 0.45s ease both; }
-@keyframes roll-in-down { from { transform: translateY(100%); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes roll-out-down { from { transform: none; opacity: 1; } to { transform: translateY(-100%); opacity: 0; } }
-@keyframes roll-in-up { from { transform: translateY(-100%); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes roll-out-up { from { transform: none; opacity: 1; } to { transform: translateY(100%); opacity: 0; } }
-
-.sidebar { top: 112px; max-height: calc(100vh - 128px); }
-
-@media (max-width: 800px) {
-  .sidebar { top: auto; max-height: none; }
-  .site-header nav { transition: transform 0.7s ease, opacity 0.7s ease; }
-  .site-header[data-hidden]:not(:focus-within) nav { transform: translateY(110%); opacity: 0; pointer-events: none; }
+  .sidebar section, .sidebar ul { display: contents; }
+    .sidebar li { flex: none; scroll-snap-align: start; }
+  .sidebar a { padding: 10px 14px; border: 1px solid var(--border); border-radius: 999px; white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .site-header, .bar, .bar > *, .chapter, .site-header nav { transition: none !important; }
+  .site-header, .bar > *, .chapter, .site-header nav, .sidebar { transition: none !important; }
   .roll > span { animation: none !important; }
 }
