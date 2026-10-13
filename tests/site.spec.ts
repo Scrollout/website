@@ -8,6 +8,7 @@ const shots = (project: string) => project === 'desktop' || project === 'mobile'
 for (const path of pages) {
   test.describe(path, () => {
     test('renders cleanly', async ({ page, baseURL }, info) => {
+      test.setTimeout(60_000);
       const errors: string[] = [];
       const failed: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
@@ -38,6 +39,7 @@ for (const path of pages) {
     });
 
     test('images load and in-page anchors exist', async ({ page }) => {
+      test.setTimeout(60_000);
       await page.goto(path);
       await page.evaluate(() => Promise.all([...document.images].map((i) => (i.loading === 'lazy' ? (i.loading = 'eager') : 0, i.decode().catch(() => {})))));
       const broken = await page.evaluate(() => [...document.images].filter((i) => !i.naturalWidth).map((i) => i.src));
@@ -59,6 +61,7 @@ for (const path of pages) {
 }
 
 test('every internal link found by crawling resolves', async ({ page, request, baseURL }) => {
+  test.setTimeout(120_000); // visits every page in turn; slow engines under load need headroom
   const seen = new Set<string>();
   const queue = ['/'];
   const bad: string[] = [];
@@ -85,9 +88,20 @@ test('sitemap lists only live pages', async ({ request, baseURL }) => {
   const smPath = new URL(index.match(/<loc>([^<]+)<\/loc>/)![1]).pathname;
   const xml = await (await request.get(smPath)).text();
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
-  expect(locs.length).toBeGreaterThanOrEqual(pages.length);
+  expect(locs.length).toBeGreaterThanOrEqual(pages.length - 1); // BitDefender is left out on purpose
   for (const p of locs) expect((await request.get(p)).status(), p).toBe(200);
   expect(baseURL).toBeTruthy();
+});
+
+test('BitDefender is unlisted and /deploy redirects', async ({ request }) => {
+  const xml = await (await request.get('/sitemap-0.xml')).text();
+  expect(xml, 'sitemap').not.toContain('bitdefender');
+  const bd = await request.get('/deploy/bitdefender');
+  expect(bd.status()).toBe(200);
+  expect(bd.headers()['x-robots-tag']).toContain('noindex');
+  const r = await request.get('/deploy', { maxRedirects: 0 });
+  expect(r.status()).toBe(301);
+  expect(r.headers()['location']).toContain('/deploy/install');
 });
 
 test('unknown URL returns the 404 page', async ({ page }) => {
@@ -143,6 +157,7 @@ for (const [path, field, to] of [
   ['/reputation', 'Value', 'marius.gologan+reputation@gmail.com'],
 ] as const) {
   test(`request form on ${path}: usable, labelled, builds the message`, async ({ page }) => {
+    test.setTimeout(90_000); // includes the form's 3 s minimum-time gate; slow engines under load need headroom
     await page.goto(path);
     const form = page.locator('form.mail-form');
     await expect(form).toBeVisible();
@@ -152,7 +167,6 @@ for (const [path, field, to] of [
     await form.locator(`[name="${field}"]`).fill('example.com');
     await form.locator('input[required]:not([name="' + field + '"]):not([type=email])').evaluateAll((els) => els.forEach((e) => ((e as HTMLInputElement).value = 'x')));
     await form.locator('textarea[required]').evaluateAll((els) => els.forEach((e) => ((e as HTMLTextAreaElement).value = 'x')));
-    await form.locator('[name="Reply to"]').fill('a@example.com');
     await form.evaluate((f: HTMLFormElement) => f.dispatchEvent(new Event('submit', { cancelable: true })));
     await expect(form.locator('.form-status'), 'script-made submit is refused').toContainText('press the button again');
     await expect(form.locator('.fallback textarea')).toHaveValue('');

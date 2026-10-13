@@ -13,11 +13,11 @@ mkdirSync(out, { recursive: true });
 
 // name -> output widths (px); the largest is the default src, smaller ones feed srcset
 const plan = {
-  'ui-update': [480, 960], // hero (LCP) is shown ~540 CSS px wide on desktop, full width on phones
+  'ui-update': [480, 720, 960], // hero (LCP) is shown ~540 CSS px wide on desktop, full width on phones
   logo: [220], // shown at 110x48
   vbspam: [172], // shown at 86x129
 };
-const prose = [1000]; // documentation screenshots: column is ~700 CSS px
+const prose = [440, 1000]; // documentation screenshots: column is ~700 CSS px; 440 = gallery thumbnail (opens the 1000 px file)
 
 for (const f of readdirSync(src)) {
   const { name } = parse(f);
@@ -26,7 +26,7 @@ for (const f of readdirSync(src)) {
     const img = sharp(`${src}/${f}`);
     const { width } = await img.metadata();
     const file = w === Math.max(...widths) ? `${name}.webp` : `${name}-${w}.webp`;
-    await img.resize({ width: Math.min(w, width) }).webp({ quality: name === 'logo' ? 90 : 78, effort: 6 }).toFile(`${out}/${file}`);
+    await img.resize({ width: Math.min(w, width) }).webp({ quality: name === 'logo' ? 90 : w === 440 ? 68 : 78, effort: 6 }).toFile(`${out}/${file}`);
     console.log(file, Math.round(statSync(`${out}/${file}`).size / 1024) + ' KB');
   }
 }

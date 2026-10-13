@@ -2,6 +2,10 @@
 
 ## 2026-10-13
 * M6 UI verified: header no longer reflows while hiding, strip shows the current section only, secondary menu is one flat list per section, 62ch prose cap restored ([M6](roadmap/m6.md)).
+* Lighthouse: `/screenshots` gallery serves 440 px WebP thumbnails that open the full image (page now ~118 KB mobile, ~130 KB desktop, was 270/332 KB); only budget-missing pages are repeated (3 runs); goal stated: whole site in a few minutes on a quiet machine ([build and CI](build-and-ci.md)).
+* WebKit blur fixed (build kept only unprefixed `backdrop-filter`); parallel e2e defaults 2 workers and 1.3 CPUs per container, slow specs get longer timeouts ([build and CI](build-and-ci.md)).
+* Added [website architecture](architecture.md) with a flow diagram.
+* Upgraded to Astro 7.3.8 (Node >=22.12), sitemap 3.7.4, sharp 0.35.5, TypeScript 6; `npm audit --omit=dev` and Trivy clean; dev-only Playwright 1.49.1 advisories accepted (pinned to the container) ([build and CI](build-and-ci.md)).
 * Baseline committed on `redesign/astro` (5 commits); worktrees `perf`, `deps`, `content`, `ui` created with separate ports ([build and CI](build-and-ci.md)).
 * M6: server-side form declined; the form stays static (see M6).
 * Roadmap and tracker synced: M6 added; issues #21-#30 created (#24, #27, #28, #29 closed); progress comments on #6, #9-#14, #16; #11 closed.

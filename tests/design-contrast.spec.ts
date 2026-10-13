@@ -6,6 +6,7 @@ import { pages } from './pages';
 for (const theme of ['dark', 'light']) {
   for (const path of pages) {
     test(`contrast ${theme} ${path}`, async ({ page }) => {
+      test.setTimeout(60_000); // axe on a full page; slow engines under load need headroom
       await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
       await page.goto(path);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);

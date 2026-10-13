@@ -43,7 +43,6 @@
   --shadow-3: 0 2px 4px rgba(0, 0, 0, 0.24), 0 8px 20px rgba(0, 0, 0, 0.2);
   --radius: 10px;
   --max: 1120px;
-  --mica: blur(30px) saturate(125%);
   --acrylic-tint: rgba(44, 44, 44, 0.62);
   --acrylic-luma: rgba(255, 255, 255, 0.045);
   --acrylic-stroke: rgba(255, 255, 255, 0.10);
@@ -495,8 +494,7 @@ th {
 .prose,
 table,
 .sidebar a[aria-current='page'] {
-  -webkit-backdrop-filter: blur(30px) saturate(125%); /* literal: WebKit ignores var() here */
-  backdrop-filter: var(--mica);
+  backdrop-filter: blur(30px) saturate(125%); /* literal, not a var(): the minifier prefixes it, and WebKit ignores var() in the prefixed form */
 }
 
 .stat,
@@ -563,8 +561,7 @@ tr:last-child th {
 }
 .btn.secondary {
   background: var(--surface);
-  -webkit-backdrop-filter: blur(30px) saturate(125%); /* literal: WebKit ignores var() here */
-  backdrop-filter: var(--mica);
+  backdrop-filter: blur(30px) saturate(125%); /* literal, not a var(): the minifier prefixes it, and WebKit ignores var() in the prefixed form */
 }
 
 .prose img {
@@ -859,8 +856,7 @@ section.block > .sub {
   margin: 0 0 var(--space-section);
   padding: 0;
   background: var(--surface);
-  -webkit-backdrop-filter: blur(30px) saturate(125%); /* literal: WebKit ignores var() here */
-  backdrop-filter: var(--mica);
+  backdrop-filter: blur(30px) saturate(125%); /* literal, not a var(): the minifier prefixes it, and WebKit ignores var() in the prefixed form */
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-1), inset 0 1px 0 var(--edge-light);
@@ -945,8 +941,7 @@ section.block > .sub {
   margin: 0;
   padding: 8px;
   background: var(--surface);
-  -webkit-backdrop-filter: blur(30px) saturate(125%); /* literal: WebKit ignores var() here */
-  backdrop-filter: var(--mica);
+  backdrop-filter: blur(30px) saturate(125%); /* literal, not a var(): the minifier prefixes it, and WebKit ignores var() in the prefixed form */
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-2), inset 0 1px 0 var(--edge-light);
@@ -975,8 +970,7 @@ section.block > .sub {
   background: var(--acrylic-tint);
   border: 1px solid var(--acrylic-stroke);
   border-radius: 8px;
-  -webkit-backdrop-filter: blur(30px) saturate(125%); /* literal: WebKit ignores var() here */
-  backdrop-filter: var(--mica);
+  backdrop-filter: blur(30px) saturate(125%); /* literal, not a var(): the minifier prefixes it, and WebKit ignores var() in the prefixed form */
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18), 0 0 1px rgba(0, 0, 0, 0.5);
 }
 /* luminosity layer: lifts the tint so the blurred backdrop reads as frosted rather than dark */
@@ -1050,7 +1044,7 @@ section.block > .sub {
   background: var(--acrylic-tint);
   border-bottom: 1px solid var(--acrylic-stroke);
   -webkit-backdrop-filter: blur(30px) saturate(125%); /* literal: WebKit ignores var() here */
-  backdrop-filter: var(--mica);
+  backdrop-filter: blur(30px) saturate(125%);
   box-shadow: var(--shadow-1), inset 0 -1px 0 var(--edge-light);
   transition: box-shadow 0.4s ease, top 0.7s ease;
 }
@@ -1119,8 +1113,7 @@ body:has(.site-header[data-hidden]:not(:has(:focus-visible))) .sidebar { top: 56
     flex: none;
     background: var(--acrylic-tint);
     border-top: 1px solid var(--acrylic-stroke);
-    -webkit-backdrop-filter: blur(30px) saturate(125%); /* literal: WebKit ignores var() here */
-    backdrop-filter: var(--mica);
+    backdrop-filter: blur(30px) saturate(125%); /* literal, not a var(): the minifier prefixes it, and WebKit ignores var() in the prefixed form */
     box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.18);
     padding-bottom: env(safe-area-inset-bottom);
     transition: transform 0.7s ease, opacity 0.7s ease;

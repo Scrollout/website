@@ -18,15 +18,14 @@ const fields: Field[] = removal
       { name: 'DKIM selector', label: 'DKIM selector', hint: 'The name your mail provider gave your DKIM key, often "default", "s1" or "google". It is the s= value in the DKIM-Signature header of a message you sent.', placeholder: 'default' },
       { name: 'Kind of email', label: 'What kind of email does this domain send?', hint: 'A short description, for example order confirmations, invoices or a monthly newsletter.', type: 'textarea' },
     ];
-fields.push({ name: 'Reply to', label: 'Your email for the reply', hint: 'Used only to answer this request.', type: 'email', autocomplete: 'email' });
 ---
 
 <section class="request" aria-labelledby="request-title">
   <h2 id="request-title">{removal ? 'Request a removal' : 'Request to be listed'}</h2>
   <p class="hint">
     {removal
-      ? 'Fill in the details and send. Your email app opens with the message ready to send.'
-      : 'Check the requirements above first. Your email app opens with the message ready to send.'}
+      ? 'Fill in the details and send. Your email app opens with the message ready to send; it is sent from your own address, so we can reply.'
+      : 'Check the requirements above first. Your email app opens with the message ready to send; it is sent from your own address, so we can reply.'}
   </p>
   <form class="mail-form" data-to={to} data-kind={kind} data-subject={removal ? 'RBL removal request' : 'Safe Senders request'}>
     {fields.map((f, i) => {
