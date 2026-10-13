@@ -14,9 +14,11 @@ Each heading is `## M<n> <Title> - <status>` (`planned`, `in progress`, `done YY
 Static Astro site, archived pages restored, neutral Mica/acrylic theme, support page and email removed: [M1](m1.md). Issues #1-#4 (closed).
 
 ## M2 Container, tests and CI/CD - in progress
+Status: scan 7/7 pass; e2e-parallel fails in header/tab bar tests, reading width (laptop, wide) and WebKit (backdrop-filter, load timeouts); Lighthouse passes except the `/screenshots` size budget; first preview deploy done (#19).
 Hardened rootless container, Makefile, parallel Playwright scopes, scanners, Lighthouse, OIDC deploy: [M2](m2.md). Issues #5-#9, #25-#28 (#27, #28 closed).
 
-## M3 Security and quality fixes - planned
+## M3 Security and quality fixes - in progress
+Status: astro, sharp, nginx base and pinned actions done; BitDefender left out of the sitemap, `/deploy` redirects; open: reading width on 5 pages, contrast, old `master` credential.
 Fix what the scanners and design tests find (astro/sharp, pinned actions, contrast, layout): [M3](m3.md). Issues #10-#15 (#11 closed).
 
 ## M4 Content refresh - planned
@@ -26,4 +28,5 @@ Replace the `TODO(confirm)` facts and decide the contact path for Safe Senders a
 Commit, push, first deploy to scrollout.net, tag `v2.0.0`: [M5](m5.md). Issues #18-#20, #29-#30 (#29 closed).
 
 ## M6 Navigation, forms and polish - in progress
+Status: tab bar, header and forms built; reply-to field removed; header/tab bar tests still fail; menu simplification planned.
 Bottom tab bar, scrolling header with chapter strip, request forms with hints and bot protection: [M6](m6.md). Issues #21-#24 (#24 closed).

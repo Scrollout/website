@@ -33,7 +33,19 @@ flowchart LR
 
 - **Pages:** `src/pages` (home, download, license, screenshots, pyzor, credits, safe-senders, reputation, `deploy/*`, 404). Markdown pages use `layouts/Markdown.astro`; docs pages add the sidebar via `Doc.astro`.
 - **Navigation:** `src/data/nav.ts` drives the header links and the mobile bottom tab bar; header shows the current section as the page scrolls.
-- **Forms:** `MailForm.astro` + `public/mailform.js`; recipient is base64 in `data-to`, so no address or `mailto:` is in the HTML. See [M6](roadmap/m6.md).
+- **Forms:** `MailForm.astro` + `public/mailform.js`; there is no reply-to field (the email app sends from the visitor's own address); recipient is base64 in `data-to`, so no address or `mailto:` is in the HTML. See [M6](roadmap/m6.md).
 - **Styling:** one `global.css`, neutral grey palette, dark first, light via `theme-init.js` (stored in `localStorage`).
+- **Redirect and search:** `/deploy` answers 301 to `/deploy/install` (`public/staticwebapp.config.json`, mirrored in `nginx.conf`). BitDefender is left out of the sitemap by the filter in `astro.config.mjs` and served with `X-Robots-Tag: noindex`.
 - **Hosting:** headers and 404 rewrite in `public/staticwebapp.config.json`; `nginx.conf` mirrors them for local tests only.
 - **Pipeline and ports:** see [Build, test and CI](build-and-ci.md).
+
+## Preview deploy
+- **Flow:** build `dist/`, take the token from `az staticwebapp secrets list`, then `swa deploy --env preview`. It publishes to the preview environment without touching production.
+- **URL:** <https://purple-smoke-00bfca403-preview.westeurope.1.azurestaticapps.net>. The first test deploy is done (#19).
+
+## Compared with v1.0.0
+| | v1.0.0 (React) | now (Astro) |
+|---|---|---|
+| Stack | CRA, MUI | static Astro, 1-2 KB JS |
+| Tests | none | hardened container, 9 Playwright scopes, scanners, Lighthouse |
+| Deploy | Azure DevOps link | GitHub Actions, OIDC |

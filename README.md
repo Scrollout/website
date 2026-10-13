@@ -18,15 +18,22 @@ The site is served by rootless nginx (uid 101, read-only filesystem, all capabil
 | `make run` / `make stop` / `make logs` | build and run the hardened container on `127.0.0.1:$(SITE_PORT)` |
 | `make test` | curl probes: pages, trailing slashes, headers, 404 |
 | `make harden-check` | asserts the running container is rootless and locked down |
-| `make e2e` | Playwright (Chromium, Firefox, WebKit; desktop and mobile) in the official Playwright container: rendering, links, axe accessibility, theme, no email published |
+| `make e2e` | Playwright (Chromium, Firefox, WebKit; desktop and mobile) in one Playwright container: rendering, links, axe accessibility, theme, no email published |
+| `make e2e-parallel` | 9 scopes (desktop, mobile, firefox, webkit, iphone, pixel, ipad, laptop, wide), each in its own container, against the one running site (`make/e2e-parallel.mk`) |
 | `make scan` | security scanners in pinned containers: npm audit, gitleaks, hadolint, Trivy, actionlint, zizmor. Reports in `reports/scan/` |
-| `make lighthouse` | Lighthouse mobile and desktop against a budget (`make/lighthouse.mk`) |
+| `make lighthouse` | Lighthouse on every page of the sitemap (13), mobile and desktop, in 4 parallel shards, against a budget (`make/lighthouse.mk`); `make lighthouse-quick` audits 3 pages, `make lighthouse-ci` runs the site, audits it and stops it |
 | `make help` | lists every target |
 
 In GitHub Actions the scan and Lighthouse targets also write their results to the job summary.
 
+## Forms
+Safe Senders and Reputation have a static request form: `mailform.js` builds a `mailto:` in the browser. There is no reply-to field; the visitor's email app sends from their own address. No address is published in the HTML.
+
+## Pages left out of search
+BitDefender (`/deploy/bitdefender`) is reachable but out of the menu and the sitemap, and served with `X-Robots-Tag: noindex`. `/deploy` redirects (301) to `/deploy/install`.
+
 ## CI/CD
-`deploy.yml` runs on push and pull request to `main`: it builds the image, runs the container checks, tests and scanners, then (push to `main` only) deploys. Azure login is OIDC through the managed identity `sof1-website-uami-01`; no secrets are stored, only the repo variables `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`.
+`deploy.yml` runs on push and pull request to `main`: it builds the image, runs the container checks, tests and scanners, then (push to `main` only) deploys. Azure login is OIDC through the managed identity `sof1-website-uami-01`; no secrets are stored, only the repo variables `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`. The e2e scopes, scanners and the whole-site Lighthouse run all write to the job summary. Releases: `v1.0.0` marks the old React site; the name of the redesign release is open (#30).
 
 ## Project docs
 Working rules and the roadmap are in [docs/okf](docs/okf/index.md); start from [AGENTS.md](AGENTS.md).
