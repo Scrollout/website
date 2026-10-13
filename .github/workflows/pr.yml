@@ -1,0 +1,119 @@
+name: Pull request
+
+# The PR entry point: 1. ci: the gate (ci.yml, under 3 minutes). 2. preview: optional, deploys the tested dist/ of this
+# very run to the SWA "preview" environment after the whole gate is green. It never blocks the PR (the gate is the
+# `ci / test` check), runs for same-repo PRs only and does nothing until the variable PREVIEW_DEPLOY is "true" on the
+# GitHub environment `preview` (a first step reads it; no later step runs, so no Azure token is minted, while it is unset).
+# Enabling it widens trust: the federated credential for environment:preview lets any same-repo branch's workflow
+# deploy to the SWA (docs/okf/build-and-ci.md).
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
+  preview:
+    needs: ci
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment: preview
+    # one preview environment: never two deploys at once, never cancel one half way
+    concurrency:
+      group: swa-preview
+      cancel-in-progress: false
+    permissions:
+      id-token: write # request the GitHub OIDC token (subject environment:preview)
+      contents: read
+      pull-requests: write # the one PR comment
+    steps:
+      - name: Is the preview switched on?
+        id: on
+        env:
+          SWITCH: ${{ vars.PREVIEW_DEPLOY }}
+        run: |
+          if [ "$SWITCH" = true ]; then echo "enabled=true" >> "$GITHUB_OUTPUT"; else echo "preview is off (PREVIEW_DEPLOY on environment preview is not true)" >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        if: steps.on.outputs.enabled == 'true'
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: steps.on.outputs.enabled == 'true'
+        with:
+          name: site
+          path: dist
+
+      # preview hostnames must never be indexed: header added to this copy only
+      - name: Mark the preview noindex
+        if: steps.on.outputs.enabled == 'true'
+        run: |
+          jq '.globalHeaders["X-Robots-Tag"] = "noindex, nofollow"' dist/staticwebapp.config.json > "$RUNNER_TEMP/cfg.json"
+          mv "$RUNNER_TEMP/cfg.json" dist/staticwebapp.config.json
+
+      - name: Sign in to Azure (OIDC, managed identity)
+        if: steps.on.outputs.enabled == 'true'
+        uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Get the Static Web App deployment token
+        if: steps.on.outputs.enabled == 'true'
+        id: token
+        env:
+          SWA_NAME: sof1-website-webApp-01
+          SWA_RESOURCE_GROUP: sof1-website-rg-01
+        run: |
+          token=$(az staticwebapp secrets list -n "$SWA_NAME" -g "$SWA_RESOURCE_GROUP" --query properties.apiKey -o tsv)
+          echo "::add-mask::$token"
+          echo "value=$token" >> "$GITHUB_OUTPUT"
+
+      - name: Publish dist/ to the preview environment
+        if: steps.on.outputs.enabled == 'true'
+        id: deploy
+        uses: Azure/static-web-apps-deploy@1a947af9992250f3bc2e68ad0754c0b0c11566c9 # v1
+        with:
+          azure_static_web_apps_api_token: ${{ steps.token.outputs.value }}
+          action: upload
+          deployment_environment: preview
+          app_location: dist
+          skip_app_build: true
+          api_location: ""
+          output_location: ""
+
+      - name: Smoke-check the preview
+        if: steps.on.outputs.enabled == 'true'
+        id: smoke
+        env:
+          URL: ${{ steps.deploy.outputs.static_web_app_url }}
+        run: make live-check URLS="$URL"
+
+      - name: Comment the preview URL (one comment, updated)
+        if: always() && steps.on.outputs.enabled == 'true' && steps.deploy.outputs.static_web_app_url != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          URL: ${{ steps.deploy.outputs.static_web_app_url }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          SMOKE: ${{ steps.smoke.outcome }}
+        run: |
+          body="<!-- preview-url -->
+          Preview of ${SHA:0:7}: $URL (noindex, overwritten by the next push). Smoke check: $SMOKE."
+          id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- preview-url -->"))) | .id' | head -1)
+          if [ -n "$id" ]; then gh api -X PATCH "repos/$REPO/issues/comments/$id" -f body="$body" > /dev/null
+          else gh api -X POST "repos/$REPO/issues/$PR/comments" -f body="$body" > /dev/null; fi
