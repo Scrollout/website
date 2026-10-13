@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-10-13
+* Upgraded to Astro 7.3.8 (Node >=22.12), sitemap 3.7.4, sharp 0.35.5, TypeScript 6; `npm audit --omit=dev` and Trivy clean; dev-only Playwright 1.49.1 advisories accepted (pinned to the container) ([build and CI](build-and-ci.md)).
 * Baseline committed on `redesign/astro` (5 commits); worktrees `perf`, `deps`, `content`, `ui` created with separate ports ([build and CI](build-and-ci.md)).
 * M6: server-side form declined; the form stays static (see M6).
 * Roadmap and tracker synced: M6 added; issues #21-#30 created (#24, #27, #28, #29 closed); progress comments on #6, #9-#14, #16; #11 closed.
