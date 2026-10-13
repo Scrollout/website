@@ -1,7 +1,9 @@
 # Parallel scoped Playwright: one container per scope, all against the one running site.
 # Needs `make install run`. Reports: reports/e2e/<scope>.json, summary in $GITHUB_STEP_SUMMARY.
 E2E_SCOPES ?= desktop mobile firefox webkit iphone pixel ipad laptop wide
-E2E_WORKERS ?= 3
+E2E_WORKERS ?= 2
+# 9 scopes x 1.3 CPUs fit 12 cores; lower E2E_CPUS on a smaller machine
+E2E_CPUS ?= 1.3
 E2E_SUMMARY ?= $(or $(GITHUB_STEP_SUMMARY),reports/e2e/summary.md)
 
 .PHONY: e2e-parallel e2e-scope-%
@@ -13,7 +15,7 @@ e2e-parallel: ## run each Playwright scope (browsers, devices, design balance) i
 	  sh scripts/e2e-summary.sh reports/e2e >> "$(E2E_SUMMARY)"; sh scripts/e2e-summary.sh reports/e2e; exit $$rc
 
 e2e-scope-%:
-	@docker run --rm --network host --ipc=host --ulimit core=0 --user $$(id -u):$$(id -g) -e HOME=/tmp \
+	@docker run --rm --network host --ipc=host --ulimit core=0 --cpus $(E2E_CPUS) --user $$(id -u):$$(id -g) -e HOME=/tmp \
 	  --cap-drop ALL --security-opt no-new-privileges \
 	  -v $(CURDIR):/work -w /work -e BASE_URL=http://localhost:$(SITE_PORT) \
 	  -e PLAYWRIGHT_JSON_OUTPUT_NAME=reports/e2e/$*.json \
