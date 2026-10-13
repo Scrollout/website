@@ -6,6 +6,9 @@ name: CI
 #   e2e:       Playwright on the runner itself (cached browsers, no Docker-in-Docker), Chromium desktop and
 #              mobile, each in 2 shards, against the site served by nginx with the production config.
 #              Covers rendering, links, content facts and axe accessibility (tests/site.spec.ts).
+#   preview:   optional, not part of the gate: deploys the tested dist/ to the SWA "preview" environment and comments
+#              the URL on the PR. Same-repo PRs only, and only once the repo variable PREVIEW_DEPLOY is "true"
+#              (needs the federated credential for environment:preview, see docs/okf/build-and-ci.md).
 #   test:      the aggregate gate: green only if every job above succeeded.
 # The heavy suites (every browser and device, Lighthouse, scanners) run in nightly.yml, not here.
 # Also called by deploy.yml, so a deploy needs this gate green on the same commit.
@@ -50,19 +53,19 @@ jobs:
         if: failure()
         run: docker logs scrollout-site || true
 
+      # kept on pull requests too: the preview job deploys exactly this tested dist/
       - name: Take dist/ from the tested image
-        if: github.event_name != 'pull_request'
         run: |
           id=$(docker create scrollout-site)
           docker cp "$id":/usr/share/nginx/html ./dist
           docker rm "$id"
       - name: Upload site
-        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: site
           path: dist
           if-no-files-found: error
+          retention-days: 3
 
   e2e:
     runs-on: ubuntu-latest
@@ -120,6 +123,82 @@ jobs:
             screenshots
           if-no-files-found: ignore
           retention-days: 7
+
+  # not in the gate (`test` does not need it): a preview problem never blocks a PR. Skipped for forks, for the
+  # deploy.yml call (push event) and until PREVIEW_DEPLOY=true. The runner only receives the tested artifact.
+  preview:
+    needs: container
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && vars.PREVIEW_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment: preview
+    permissions:
+      id-token: write # request the GitHub OIDC token (subject environment:preview)
+      contents: read
+      pull-requests: write # the one PR comment
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: site
+          path: dist
+
+      # preview hostnames must never be indexed: header added to this copy only
+      - name: Mark the preview noindex
+        run: |
+          jq '.globalHeaders["X-Robots-Tag"] = "noindex, nofollow"' dist/staticwebapp.config.json > "$RUNNER_TEMP/cfg.json"
+          mv "$RUNNER_TEMP/cfg.json" dist/staticwebapp.config.json
+
+      - name: Sign in to Azure (OIDC, managed identity)
+        uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Get the Static Web App deployment token
+        id: token
+        env:
+          SWA_NAME: sof1-website-webApp-01
+          SWA_RESOURCE_GROUP: sof1-website-rg-01
+        run: |
+          token=$(az staticwebapp secrets list -n "$SWA_NAME" -g "$SWA_RESOURCE_GROUP" --query properties.apiKey -o tsv)
+          echo "::add-mask::$token"
+          echo "value=$token" >> "$GITHUB_OUTPUT"
+
+      - name: Publish dist/ to the preview environment
+        id: deploy
+        uses: Azure/static-web-apps-deploy@1a947af9992250f3bc2e68ad0754c0b0c11566c9 # v1
+        with:
+          azure_static_web_apps_api_token: ${{ steps.token.outputs.value }}
+          action: upload
+          deployment_environment: preview
+          app_location: dist
+          skip_app_build: true
+          api_location: ""
+          output_location: ""
+
+      - name: Smoke-check the preview
+        env:
+          URL: ${{ steps.deploy.outputs.static_web_app_url }}
+        run: make live-check URLS="$URL"
+
+      - name: Comment the preview URL (one comment, updated)
+        if: always() && steps.deploy.outputs.static_web_app_url != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          URL: ${{ steps.deploy.outputs.static_web_app_url }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          body="<!-- preview-url -->
+          Preview of ${SHA:0:7}: $URL (noindex, overwritten by the next push)"
+          id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq '.[] | select(.body | startswith("<!-- preview-url -->")) | .id' | head -1)
+          if [ -n "$id" ]; then gh api -X PATCH "repos/$REPO/issues/comments/$id" -f body="$body" > /dev/null
+          else gh api -X POST "repos/$REPO/issues/$PR/comments" -f body="$body" > /dev/null; fi
 
   # the required check: one name, green only if every job above is green
   test:

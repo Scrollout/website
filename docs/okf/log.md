@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-10-13
+* Preview deploy added to the PR workflow (`preview` job in `ci.yml`, off by default via `PREVIEW_DEPLOY`), OIDC subject requirements recorded in [build and CI](build-and-ci.md).
 * Nightly follow-ups: `/deploy/configure` screenshots use a 720 px `srcset` variant so the page is ~160 KB (budget 200 KB kept, Fixes #52, `scripts/optimize-images.mjs` emits it); the two WebKit specs that stall under software rendering (theme toggle, mobile tab bar scroll) are `test.fixme` for WebKit with the cause recorded (Refs #51); other browsers keep them. `redesign/astro` deleted locally.
 * `scrollout.net` is the default SWA domain and `www.scrolloutf1.com` 301s to it: `scripts/live-check.sh` now requires that 301 (with `Location` on scrollout.net) for `/` and `/safe-senders` instead of the NOTE line; docs updated ([live check](live-check.md)).
 * CI reshaped (Refs #47, #48, #49): `ci.yml` is the fast PR gate, heavy suites moved to `nightly.yml`, `deploy.yml` calls both and adds a live check; Lighthouse Chrome path and light-theme mobile tab bar contrast fixed. See [CI checks](ci-checks.md).
