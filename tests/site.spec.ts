@@ -109,6 +109,9 @@ test('BitDefender is unlisted and /deploy redirects', async ({ request }) => {
   const r = await request.get('/deploy', { maxRedirects: 0 });
   expect(r.status()).toBe(301);
   expect(r.headers()['location']).toContain('/deploy/install');
+  const rbl = await request.get('/rbl', { maxRedirects: 0 });
+  expect(rbl.status()).toBe(301);
+  expect(rbl.headers()['location']).toContain('/reputation');
 });
 
 test('unknown URL returns the 404 page', async ({ page }) => {

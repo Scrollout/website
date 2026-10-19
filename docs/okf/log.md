@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-10-19
+* `/rbl` redirects (301) to `/reputation` in `public/staticwebapp.config.json` and `nginx.conf`, covered by the redirect e2e test ([architecture](architecture.md)).
+
 ## 2026-10-13
 * Visual review #42 verified on the built site (1280 and 390, dark and light): items 1-3, 4, 6, 7, 8 and the Safe Senders inputs were already fine or capture artifacts; fixed the Download card (two columns), the mobile docs menu (pills wrap instead of clipping), and the warning callout border (neutral grey, was yellow); three new design specs ([M6](roadmap/m6.md), Refs #42).
 * zlib patched in the shipped image (`apk upgrade --no-cache zlib` in the runtime stage, 1.3.2-r1; build stage left as is, it does not ship); the gate checks the built image; `make deps` still flags the unpatched base tags, so the accepted entry stays with a new reason ([deps](deps.md), Refs #43).

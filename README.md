@@ -30,7 +30,7 @@ In GitHub Actions the scan and Lighthouse targets also write their results to th
 Safe Senders and Reputation have a static request form: `mailform.js` builds a `mailto:` in the browser. There is no reply-to field; the visitor's email app sends from their own address. No address is published in the HTML.
 
 ## Pages left out of search
-BitDefender (`/deploy/bitdefender`) is reachable but out of the menu and the sitemap, and served with `X-Robots-Tag: noindex`. `/deploy` redirects (301) to `/deploy/install`.
+BitDefender (`/deploy/bitdefender`) is reachable but out of the menu and the sitemap, and served with `X-Robots-Tag: noindex`. `/deploy` redirects (301) to `/deploy/install`, `/rbl` to `/reputation`.
 
 ## CI/CD
 `ci.yml` is the pull-request gate (container checks, Chromium e2e); `deploy.yml` runs on push to `main`: the gate, then the OIDC deploy and a live check; `nightly.yml` runs the full browser matrix, Lighthouse and scanners. Azure login is OIDC through the managed identity `sof1-website-uami-01` (federated credential subject `repo:Scrollout/website:ref:refs/heads/main`); no secrets are stored, only the repo variables `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`. Details: [CI checks](docs/okf/ci-checks.md).
