@@ -33,15 +33,3 @@ postscreen_dnsbl_sites =
   bl-ip.rbl.scrolloutf1.com*2
   wl-ip.rbl.scrolloutf1.com*-2
 ```
-
-## SpamAssassin files
-
-Install them in `/etc/spamassassin/`.
-
-| File | Scope | Lists | Zones |
-|---|---|---|---|
-| `04_scrolloutf1_dkim.cf` | Reputation for the sender domain (DKIM signed only). SpamAssassin 3.4.0 and later. | blacklist and whitelist | `reputation-domain.rbl.scrolloutf1.com` |
-| `05_scrolloutf1_rbl.cf` | Reputation for sender (client) IP addresses. | blacklist and whitelist | `reputation-ip.rbl.scrolloutf1.com` |
-| `06_scrolloutf1_uribl.cf` | Reputation for name servers (names and IPs), domains and IP addresses found in URIs. | blacklist only | `reputation-ns.rbl.scrolloutf1.com`, `reputation-domain.rbl.scrolloutf1.com`, `reputation-ip.rbl.scrolloutf1.com` |
-
-The three files are currently unavailable for download.

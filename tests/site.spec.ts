@@ -230,8 +230,8 @@ test('home page has the stats-map link and the OpenVZ note; LiteDLP is marked di
   expect(await (await request.get('/deploy/configure')).text()).toContain('DISCONTINUED');
 });
 
-test('reputation page has no dead .cf links', async ({ request }) => {
+test('reputation page has no dead .cf links and no SpamAssassin files block', async ({ request }) => {
   const html = await (await request.get('/reputation')).text();
   expect(html).not.toMatch(/href="[^"]*\.cf"/);
-  expect(html).toMatch(/currently unavailable/i);
+  expect(html).not.toMatch(/SpamAssassin files|_scrolloutf1_/);
 });
