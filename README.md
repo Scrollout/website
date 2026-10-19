@@ -33,7 +33,7 @@ Safe Senders and Reputation have a static request form: `mailform.js` builds a `
 BitDefender (`/deploy/bitdefender`) is reachable but out of the menu and the sitemap, and served with `X-Robots-Tag: noindex`. `/deploy` redirects (301) to `/deploy/install`.
 
 ## CI/CD
-`ci.yml` is the pull-request gate (container checks, Chromium e2e); `deploy.yml` runs on push to `main`: the gate, then the OIDC deploy and a live check; `nightly.yml` runs the full browser matrix, Lighthouse and scanners. Azure login is OIDC through the managed identity `sof1-website-uami-01`; no secrets are stored, only the repo variables `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`. Details: [CI checks](docs/okf/ci-checks.md).
+`ci.yml` is the pull-request gate (container checks, Chromium e2e); `deploy.yml` runs on push to `main`: the gate, then the OIDC deploy and a live check; `nightly.yml` runs the full browser matrix, Lighthouse and scanners. Azure login is OIDC through the managed identity `sof1-website-uami-01` (federated credential subject `repo:Scrollout/website:ref:refs/heads/main`); no secrets are stored, only the repo variables `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`. Details: [CI checks](docs/okf/ci-checks.md).
 
 ## Project docs
 Working rules and the roadmap are in [docs/okf](docs/okf/index.md); start from [AGENTS.md](AGENTS.md).

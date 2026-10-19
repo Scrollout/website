@@ -3,7 +3,7 @@
 Read by every role agent, `/decide` and the operator/peer skills. Links instead of copies; unknowns are `TODO`.
 
 ## Summary
-Personal static website for Scroll Out F1 (Astro 7, Node >=22.12, nginx container, no third parties). Repo `mariusgologan/website` (private). Hosted on a free Azure Static Web App (`sof1-website-webApp-01`, RG `sof1-website-rg-01`), custom domains `scrollout.net` (default) and `www.scrolloutf1.com` (301 to scrollout.net). Owner: Marius Gologan. Structure: [architecture](/docs/okf/architecture.md).
+Personal static website for Scroll Out F1 (Astro 7, Node >=22.12, nginx container, no third parties). Repo `Scrollout/website` (private, in the Scrollout GitHub org; transferred from `mariusgologan/website` on 2026-10-19, the old URL redirects). Standard GitHub-hosted runners (`ubuntu-latest`). Hosted on a free Azure Static Web App (`sof1-website-webApp-01`, RG `sof1-website-rg-01`), custom domains `scrollout.net` (default) and `www.scrolloutf1.com` (301 to scrollout.net). Owner: Marius Gologan. Structure: [architecture](/docs/okf/architecture.md).
 
 ## Principles
 [docs/okf/constitution/principles.md](/docs/okf/constitution/principles.md), doc rules in the same folder.
