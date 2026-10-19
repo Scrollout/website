@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-10-19
+* Full checks (`nightly.yml`) run monthly instead of nightly: cron `30 3 1 * *`, workflow and failure issue renamed to "Monthly full checks" ([CI checks](ci-checks.md)).
 * `/rbl` redirects (301) to `/reputation` in `public/staticwebapp.config.json` and `nginx.conf`, covered by the redirect e2e test ([architecture](architecture.md)).
 
 ## 2026-10-13
