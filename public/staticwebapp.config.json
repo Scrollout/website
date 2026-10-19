@@ -6,6 +6,11 @@
       "statusCode": 301
     },
     {
+      "route": "/rbl",
+      "redirect": "/reputation",
+      "statusCode": 301
+    },
+    {
       "route": "/deploy/bitdefender*",
       "headers": {
         "X-Robots-Tag": "noindex"

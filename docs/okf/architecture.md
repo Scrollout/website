@@ -35,7 +35,7 @@ flowchart LR
 - **Navigation:** `src/data/nav.ts` drives the header links and the mobile bottom tab bar; header shows the current section as the page scrolls.
 - **Forms:** `MailForm.astro` + `public/mailform.js`; there is no reply-to field (the email app sends from the visitor's own address); recipient is base64 in `data-to`, so no address or `mailto:` is in the HTML. See [M6](roadmap/m6.md).
 - **Styling:** one `global.css`, neutral grey palette, dark first, light via `theme-init.js` (stored in `localStorage`).
-- **Redirect and search:** `/deploy` answers 301 to `/deploy/install` (`public/staticwebapp.config.json`, mirrored in `nginx.conf`). BitDefender is left out of the sitemap by the filter in `astro.config.mjs` and served with `X-Robots-Tag: noindex`.
+- **Redirect and search:** `/deploy` answers 301 to `/deploy/install` and `/rbl` (the old RBL page URL) to `/reputation` (`public/staticwebapp.config.json`, mirrored in `nginx.conf`). BitDefender is left out of the sitemap by the filter in `astro.config.mjs` and served with `X-Robots-Tag: noindex`.
 - **Hosting:** headers and 404 rewrite in `public/staticwebapp.config.json`; `nginx.conf` mirrors them for local tests only.
 - **Pipeline and ports:** see [Build, test and CI](build-and-ci.md).
 
