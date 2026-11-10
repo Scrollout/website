@@ -8,7 +8,7 @@ generated: { by: claude-code/sonnet-5.5, at: 2026-10-13T12:00:00Z }
 ---
 **TL;DR:** `make` drives everything locally and in CI; the tested image's `dist/` is what gets deployed to the free Static Web App.
 
-- **Stack:** Astro 7 static site (Node >=22.12, sharp 0.35, TypeScript 6, Playwright 1.64.0 (pinned in `Makefile`), `npm audit` clean), `dist/` output; config in `astro.config.mjs`, hosting headers in `public/staticwebapp.config.json`.
+- **Stack:** Astro 7 static site (Node >=22.19, sharp 0.35, TypeScript 6, Playwright 1.64.0 (pinned in `Makefile`), `npm audit` clean), `dist/` output; config in `astro.config.mjs`, hosting headers in `public/staticwebapp.config.json`.
 - **Container:** `Dockerfile` builds `dist/` and serves it with `nginx-unprivileged` (uid 101, port 8080). Used for testing only; Static Web Apps cannot run containers.
 - **Targets:** `run`, `test`, `harden-check`, `e2e` (Playwright container) in `Makefile`; `e2e-parallel` in `make/e2e-parallel.mk`; `scan` in `make/scan.mk`; `lighthouse` in `make/lighthouse.mk`. `make help` lists all.
 - **Checks and CI run:** e2e-parallel scopes, Lighthouse sharding and budgets, the CI workflow and latest run numbers: [CI checks](ci-checks.md).

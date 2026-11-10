@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-11-10
+* Lockfile: undici 8.12.4 and fast-uri 3.1.9 clear 12 npm advisories; Node engines `>=22.19.0` (undici 8 needs it); the gate's Playwright browser cache is keyed on the Playwright version instead of the lockfile, and e2e jobs get 12 minutes, after a cold Chromium download hit the 8-minute limit ([build and CI](build-and-ci.md)).
+
 ## 2026-10-19
 * Full checks (`nightly.yml`) run monthly instead of nightly: cron `30 3 1 * *`, workflow and failure issue renamed to "Monthly full checks" ([CI checks](ci-checks.md)).
 * `/rbl` redirects (301) to `/reputation` in `public/staticwebapp.config.json` and `nginx.conf`, covered by the redirect e2e test ([architecture](architecture.md)).

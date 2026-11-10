@@ -79,7 +79,7 @@ jobs:
   e2e:
     needs: container # the cheap hardening and probe checks fail first
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12 # a cold Chromium download alone has taken over 8 minutes
     strategy:
       fail-fast: false
       matrix:
@@ -96,12 +96,17 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
 
+      # Keyed on the Playwright version, not the lockfile: the browsers change only with Playwright, and a cold
+      # download (any lockfile change under the old key) can take most of the job's time budget.
+      - name: Playwright version
+        id: pwv
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
       - name: Cache Playwright browsers
         id: pw
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          key: playwright-chromium-${{ runner.os }}-${{ steps.pwv.outputs.version }}
       - name: Install Chromium
         env:
           HIT: ${{ steps.pw.outputs.cache-hit }}
