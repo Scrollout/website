@@ -1,5 +1,7 @@
 # Scrollout F1 website
 
+[![Test and deploy](https://github.com/Scrollout/website/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/Scrollout/website/actions/workflows/deploy.yml)
+
 Static [Astro](https://astro.build) site for <https://scrollout.net>, hosted on a free Azure Static Web App (`sof1-website-webApp-01`) and deployed from `main` by `.github/workflows/deploy.yml`.
 
 ## Develop
