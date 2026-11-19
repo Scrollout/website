@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-11-19
+* Request forms (email) on `/safe-senders` and `/reputation` disabled, not removed: `formsEnabled = false` in `src/data/contact.ts`; the form e2e tests skip and a test checks the forms are absent ([architecture](architecture.md)).
+
 ## 2026-11-10
 * Lockfile: undici 8.12.4 and fast-uri 3.1.9 clear 12 npm advisories; Node engines `>=22.19.0` (undici 8 needs it); the gate's Playwright browser cache is keyed on the Playwright version instead of the lockfile, and e2e jobs get 12 minutes, after a cold Chromium download hit the 8-minute limit ([build and CI](build-and-ci.md)).
 
