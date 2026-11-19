@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 
 import { blurOn, withoutBlur } from './no-blur';
 import { pages } from './pages';
+import { formsEnabled } from '../src/data/contact';
 
 // Reduced motion: no transitions, no drifting orbs behind the blurred panels. Software-rendered WebKit under the
 // CPU cap otherwise drops to 2-5 fps, which stalls transitions (opacity checks) and slows every click.
@@ -193,6 +194,7 @@ for (const [path, field, to] of [
   ['/reputation', 'Value', 'marius.gologan+reputation@gmail.com'],
 ] as const) {
   test(`request form on ${path}: usable, labelled, builds the message`, async ({ page }) => {
+    test.skip(!formsEnabled, 'request forms are disabled (src/data/contact.ts)');
     test.setTimeout(90_000); // includes the form's 3 s minimum-time gate; slow engines under load need headroom
     await page.goto(path);
     const form = page.locator('form.mail-form');
@@ -213,7 +215,16 @@ for (const [path, field, to] of [
   });
 }
 
+test('request forms are hidden while disabled', async ({ page }) => {
+  test.skip(formsEnabled, 'request forms are enabled');
+  for (const path of ['/safe-senders', '/reputation']) {
+    await page.goto(path);
+    await expect(page.locator('form.mail-form')).toHaveCount(0);
+  }
+});
+
 test('request form honeypot: a filled hidden field does nothing', async ({ page }) => {
+  test.skip(!formsEnabled, 'request forms are disabled (src/data/contact.ts)');
   await page.goto('/safe-senders');
   const form = page.locator('form.mail-form');
   await form.locator('input[name=website]').evaluate((e: HTMLInputElement) => (e.value = 'http://spam'));
