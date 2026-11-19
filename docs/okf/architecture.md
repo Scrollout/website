@@ -33,7 +33,7 @@ flowchart LR
 
 - **Pages:** `src/pages` (home, download, license, screenshots, pyzor, credits, safe-senders, reputation, `deploy/*`, 404). Markdown pages use `layouts/Markdown.astro`; docs pages add the sidebar via `Doc.astro`.
 - **Navigation:** `src/data/nav.ts` drives the header links and the mobile bottom tab bar; header shows the current section as the page scrolls.
-- **Forms:** `MailForm.astro` + `public/mailform.js`; there is no reply-to field (the email app sends from the visitor's own address); recipient is base64 in `data-to`, so no address or `mailto:` is in the HTML. See [M6](roadmap/m6.md).
+- **Forms:** `MailForm.astro` + `public/mailform.js`; there is no reply-to field (the email app sends from the visitor's own address); recipient is base64 in `data-to`, so no address or `mailto:` is in the HTML. Disabled for now: `formsEnabled` in `src/data/contact.ts` is `false`, so the pages render without the form (code kept). See [M6](roadmap/m6.md).
 - **Styling:** one `global.css`, neutral grey palette, dark first, light via `theme-init.js` (stored in `localStorage`).
 - **Redirect and search:** `/deploy` answers 301 to `/deploy/install` and `/rbl` (the old RBL page URL) to `/reputation` (`public/staticwebapp.config.json`, mirrored in `nginx.conf`). BitDefender is left out of the sitemap by the filter in `astro.config.mjs` and served with `X-Robots-Tag: noindex`.
 - **Hosting:** headers and 404 rewrite in `public/staticwebapp.config.json`; `nginx.conf` mirrors them for local tests only.
