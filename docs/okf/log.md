@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-11-19
+* Orbit removed (it no longer exists): no `validate-okf.mjs` docs check in `AGENTS.md`, the doc rules and the project profile; `.agents/okf.json` and the `orbit@scrollout` plugin setting (`.claude/settings.json`) deleted.
+
 ## 2026-11-10
 * Lockfile: undici 8.12.4 and fast-uri 3.1.9 clear 12 npm advisories; Node engines `>=22.19.0` (undici 8 needs it); the gate's Playwright browser cache is keyed on the Playwright version instead of the lockfile, and e2e jobs get 12 minutes, after a cold Chromium download hit the 8-minute limit ([build and CI](build-and-ci.md)).
 
