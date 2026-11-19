@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-11-19
+* Astro 7.3.8 -> 7.4.13 (range `^7.4.13`) clears Dependabot alerts #230 (image endpoint file read, @astrojs/node only) and #231 (XSS via dynamic tag names); lockfile refreshed, `npm audit` clean.
 * Orbit removed (it no longer exists): no `validate-okf.mjs` docs check in `AGENTS.md`, the doc rules and the project profile; `.agents/okf.json` and the `orbit@scrollout` plugin setting (`.claude/settings.json`) deleted.
 * Request forms (email) on `/safe-senders` and `/reputation` disabled, not removed: `formsEnabled = false` in `src/data/contact.ts`; the form e2e tests skip and a test checks the forms are absent ([architecture](architecture.md)).
 
