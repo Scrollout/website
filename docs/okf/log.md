@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-11-19
+* Orbit removed (it no longer exists): no `validate-okf.mjs` docs check in `AGENTS.md`, the doc rules and the project profile; `.agents/okf.json` and the `orbit@scrollout` plugin setting (`.claude/settings.json`) deleted.
 * Request forms (email) on `/safe-senders` and `/reputation` disabled, not removed: `formsEnabled = false` in `src/data/contact.ts`; the form e2e tests skip and a test checks the forms are absent ([architecture](architecture.md)).
 
 ## 2026-11-10

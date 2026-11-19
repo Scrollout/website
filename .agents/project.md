@@ -1,6 +1,6 @@
 # Project profile
 
-Read by every role agent, `/decide` and the operator/peer skills. Links instead of copies; unknowns are `TODO`.
+Read by every agent and person working here. Links instead of copies; unknowns are `TODO`.
 
 ## Summary
 Personal static website for Scroll Out F1 (Astro 7, Node >=22.12, nginx container, no third parties). Repo `Scrollout/website` (private, in the Scrollout GitHub org; transferred from `mariusgologan/website` on 2026-10-19, the old URL redirects). Standard GitHub-hosted runners (`ubuntu-latest`). Hosted on a free Azure Static Web App (`sof1-website-webApp-01`, RG `sof1-website-rg-01`), custom domains `scrollout.net` (default) and `www.scrolloutf1.com` (301 to scrollout.net). Owner: Marius Gologan. Structure: [architecture](/docs/okf/architecture.md).
@@ -23,7 +23,6 @@ Personal static website for Scroll Out F1 (Astro 7, Node >=22.12, nginx containe
 ## Build and test entry points
 - Full run: Makefile in containers, e.g. `make docker-build run test harden-check e2e-parallel scan lighthouse-ci` (`e2e-parallel` = 9 scopes). Also `make deps`, `make live-check`.
 - Targeted run: a single target with the worker env, e.g. `make run test SITE_NAME=site-ui SITE_PORT=4334`.
-- Docs check: `node /home/marius/orbit/scripts/validate-okf.mjs --root .`
 - Generated/copies reviewers skip: TODO (build output `dist/`, review sources).
 - Details: [build and CI](/docs/okf/build-and-ci.md), [CI checks](/docs/okf/ci-checks.md), [deps](/docs/okf/deps.md), [live check](/docs/okf/live-check.md).
 
@@ -33,7 +32,7 @@ Personal static website for Scroll Out F1 (Astro 7, Node >=22.12, nginx containe
 - Runner limits: only ONE heavy run at a time on the host (shared machine); distinct `SITE_PORT`/`LH_PORT` per worker.
 
 ## Review trailer
-- Format: `Reviewed-By: <who> - <pointer>` on the merge commit, or `Reviewed-By: PM - <reason>` when there was no review. Key follows the orbit example profile (`templates/project.example.md`).
+- Format: `Reviewed-By: <who> - <pointer>` on the merge commit, or `Reviewed-By: PM - <reason>` when there was no review.
 - It must share the last paragraph with `Co-Authored-By` (no blank line between them).
 - Check: `git log -1 --format='%(trailers:key=Reviewed-By,valueonly)'`
 - Who may waive it: the owner.
@@ -56,7 +55,7 @@ Personal static website for Scroll Out F1 (Astro 7, Node >=22.12, nginx containe
 - Entry point: [docs/okf/index.md](/docs/okf/index.md); rules: [doc-rules](/docs/okf/constitution/doc-rules.md). Update docs in the same commit as the behaviour. This profile lives outside the bundle.
 
 ## OKF docs
-- Bundle `docs/okf`, config `.agents/okf.json`. Check: `node /home/marius/orbit/scripts/validate-okf.mjs --root .`
+- Bundle `docs/okf`.
 
 ## Decision records
 - Index: [docs/okf/decisions/index.md](/docs/okf/decisions/index.md). Format: OKF doc, type `Decision`, `DR-<nnn>` title, status `draft`/`stable`.

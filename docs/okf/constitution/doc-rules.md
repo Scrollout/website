@@ -1,12 +1,12 @@
 ---
 type: Rules
 title: Doc rules
-description: How docs in this OKF v0.2 bundle are written, indexed and logged; enforced by validate-okf.
+description: How docs in this OKF v0.2 bundle are written, indexed and logged.
 tags: [constitution, docs]
 status: draft
 generated: { by: process:okf-init, at: 2026-10-13T06:38:45Z }
 ---
-**TL;DR:** Docs live in the bundle (`docs/okf`): small docs, one idea each, indexed, linked not copied. `node <orbit>/scripts/validate-okf.mjs --root .` enforces it.
+**TL;DR:** Docs live in the bundle (`docs/okf`): small docs, one idea each, indexed, linked not copied.
 
 - **Frontmatter**: every doc that is not `index.md` or `log.md` starts with YAML frontmatter: `type`, `title`, `description` (all required), and `tags`, `status` (`draft`, `stable`, `deprecated`), `generated: { by, at }`. Volatile external facts add `stale_after` and `sources`; a person who checked a doc adds `verified: { by: human:<id>, at }`.
 - **Actors**: `<tool>/<model>` for an AI assistant, `human:<id>` for a person, `process:<id>` for automation.
