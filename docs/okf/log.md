@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-29
+* Repo made public; GitHub CodeQL default setup, Dependabot alerts and security updates, secret scanning with push protection and private vulnerability reporting enabled. Workflows `nightly.yml`, `preview.yml` and `deps.yml` removed (all unused: two disabled, previews last run 2026-10-13); the full suites and `make deps` stay local. `check-workflow-perms.py` keeps only the permission and no-`environment:` rules; DR-002 deprecated, preview runbook deleted ([CI checks](ci-checks.md), [deps](deps.md)).
 * Dependabot #232-#237 cleared: semver 7.8.5 -> 7.8.6 (lockfile only); `overrides` force css-select 7 / domutils 4.1.2 and css-what 8.1.0 under svgo 4.1.0 ([deps](deps.md)); `npm audit` clean, built site identical to `main`.
 
 ## 2026-11-19

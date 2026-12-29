@@ -3,14 +3,14 @@
 Read by every agent and person working here. Links instead of copies; unknowns are `TODO`.
 
 ## Summary
-Personal static website for Scroll Out F1 (Astro 7, Node >=22.12, nginx container, no third parties). Repo `Scrollout/website` (private, in the Scrollout GitHub org; transferred from `mariusgologan/website` on 2026-10-19, the old URL redirects). Standard GitHub-hosted runners (`ubuntu-latest`). Hosted on a free Azure Static Web App (`sof1-website-webApp-01`, RG `sof1-website-rg-01`), custom domains `scrollout.net` (default) and `www.scrolloutf1.com` (301 to scrollout.net). Owner: Marius Gologan. Structure: [architecture](/docs/okf/architecture.md).
+Personal static website for Scroll Out F1 (Astro 7, Node >=22.12, nginx container, no third parties). Repo `Scrollout/website` (public since 2026-12-29, in the Scrollout GitHub org; transferred from `mariusgologan/website` on 2026-10-19, the old URL redirects). Standard GitHub-hosted runners (`ubuntu-latest`). Hosted on a free Azure Static Web App (`sof1-website-webApp-01`, RG `sof1-website-rg-01`), custom domains `scrollout.net` (default) and `www.scrolloutf1.com` (301 to scrollout.net). Owner: Marius Gologan. Structure: [architecture](/docs/okf/architecture.md).
 
 ## Principles
 [docs/okf/constitution/principles.md](/docs/okf/constitution/principles.md), doc rules in the same folder.
 
 ## Branches and merge rules
 - Default and base branch: `main` (the new Astro site since PR #46; the old React site is tag `v1.0.0`; `v2.0.0` is the release tag, set by the owner). `redesign/astro` is merged and deleted. Topic branches `wt/<name>` open a PR into `main`; never work on `main` directly.
-- Merge into the base: `--no-ff` only, one branch at a time, after merging the base into the topic branch, with a green run on that merge commit; verify tree equality (`git rev-parse HEAD^{tree} <branch>^{tree}`). The PR gate runs in CI and must finish in 3 min at most (target 2.5); the heavy suites run monthly in CI (`nightly.yml`, 1st of the month) or locally via the Makefile.
+- Merge into the base: `--no-ff` only, one branch at a time, after merging the base into the topic branch, with a green run on that merge commit; verify tree equality (`git rev-parse HEAD^{tree} <branch>^{tree}`). The PR gate runs in CI and must finish in 3 min at most (target 2.5); the heavy suites run locally via the Makefile.
 - After merge: remove the worktree and delete the branch locally (and on the remote if it was ever pushed). Container-written files are root-owned: `docker run --rm -v /home/marius/website-wt:/wt alpine rm -rf /wt/<name>`, then `git worktree prune`.
 - Release path ([DR-001](/docs/okf/decisions/dr-001-release.md)): (done for v2.0.0) push the topic branch, open a PR to `main` (the gate only), merge `main` into it, green CI, `merge --no-ff`, verify tree. Pushing and merging to `main` are owner-triggered only; the owner asked on 2026-10-13 to open the PR, merging it is the owner's call.
 - Protected branches / hooks: TODO (DR-001: unverified whether rulesets work on a private repo on this plan). No repo git hooks (no `.githooks`). Never bypass hooks.
@@ -27,8 +27,8 @@ Personal static website for Scroll Out F1 (Astro 7, Node >=22.12, nginx containe
 - Details: [build and CI](/docs/okf/build-and-ci.md), [CI checks](/docs/okf/ci-checks.md), [deps](/docs/okf/deps.md), [live check](/docs/okf/live-check.md).
 
 ## CI
-- System: GitHub Actions. `pr.yml` (PR entry: gate `ci.yml`, check `test`), `deploy.yml` (push to `main`: gate, OIDC deploy as `sof1-website-uami-01`, live-check; it does not run the nightly suite), `nightly.yml` (full browser matrix, Lighthouse, scanners; monthly schedule, 1st at 03:30 UTC, and manual only), weekly `deps.yml`. Previews only via `preview.yml` ([DR-002](/docs/okf/decisions/dr-002-previews.md)); no environment-named credentials.
-- Is CI the only full run? No: the PR gate (`pr.yml`) is fast; the full suites run in `nightly.yml` and locally in containers via the Makefile.
+- System: GitHub Actions. `pr.yml` (PR entry: gate `ci.yml`, check `test`), `deploy.yml` (push to `main`: gate, OIDC deploy as `sof1-website-uami-01`, live-check), plus GitHub CodeQL default setup, Dependabot alerts/security updates and secret scanning. No preview, scheduled or dependency workflow (removed 2026-12-29); no environment-named credentials ([DR-002](/docs/okf/decisions/dr-002-previews.md)).
+- Is CI the only full run? Yes for CI, but it is only the fast gate; the full suites run locally in containers via the Makefile.
 - Runner limits: only ONE heavy run at a time on the host (shared machine); distinct `SITE_PORT`/`LH_PORT` per worker.
 
 ## Review trailer
