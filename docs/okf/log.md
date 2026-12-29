@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-12-29
+* Dependabot #232-#237 cleared: semver 7.8.5 -> 7.8.6 (lockfile only); `overrides` force css-select 7 / domutils 4.1.2 and css-what 8.1.0 under svgo 4.1.0 ([deps](deps.md)); `npm audit` clean, built site identical to `main`.
+
 ## 2026-11-19
 * Astro 7.3.8 -> 7.4.13 (range `^7.4.13`) clears Dependabot alerts #230 (image endpoint file read, @astrojs/node only) and #231 (XSS via dynamic tag names); lockfile refreshed, `npm audit` clean.
 * Orbit removed (it no longer exists): no `validate-okf.mjs` docs check in `AGENTS.md`, the doc rules and the project profile; `.agents/okf.json` and the `orbit@scrollout` plugin setting (`.claude/settings.json`) deleted.
