@@ -7,7 +7,7 @@ name: CI
 #              mobile, each in 2 shards, against the site served by nginx with the production config.
 #              Covers rendering, links, content facts and axe accessibility (tests/site.spec.ts).
 #   test:      the aggregate gate: green only if every job above succeeded.
-# The heavy suites (every browser and device, Lighthouse, scanners) run in nightly.yml, not here.
+# The heavy suites (every browser and device, Lighthouse, scanners) run locally via the Makefile, not here.
 # Called by pr.yml (pull requests) and by deploy.yml (a deploy needs this
 # gate green on the same commit). It asks for contents:read only, so every caller may stay at that level.
 

@@ -2,7 +2,7 @@ name: Test and deploy to Azure Static Web App
 
 # Push to main only. 1. ci: the PR gate (ci.yml) on this commit, which also puts the tested image's dist/ in
 # the artifact "site". 2. deploy: publish that dist/ to sof1-website-webApp-01 (sof1-website-rg-01), then
-# smoke-check the live domains. The heavy suites (nightly.yml) run on their own schedule, not after a deploy.
+# smoke-check the live domains. The heavy suites run locally via the Makefile.
 #
 # Azure auth is OIDC: user-assigned managed identity sof1-website-uami-01 trusts this repo's main
 # branch (federated credential) and holds only the custom role "SOF1 Static Web App Deployer"

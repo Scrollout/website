@@ -12,9 +12,9 @@ generated: { by: claude-code/sonnet-5.5, at: 2026-10-13T12:00:00Z }
 - **Container:** `Dockerfile` builds `dist/` and serves it with `nginx-unprivileged` (uid 101, port 8080). Used for testing only; Static Web Apps cannot run containers.
 - **Targets:** `run`, `test`, `harden-check`, `e2e` (Playwright container) in `Makefile`; `e2e-parallel` in `make/e2e-parallel.mk`; `scan` in `make/scan.mk`; `lighthouse` in `make/lighthouse.mk`. `make help` lists all.
 - **Checks and CI run:** e2e-parallel scopes, Lighthouse sharding and budgets, the CI workflow and latest run numbers: [CI checks](ci-checks.md).
-- **Dependencies:** `make deps`, weekly in `deps.yml`: [dependency report](deps.md).
+- **Dependencies:** `make deps` (local) plus GitHub Dependabot alerts and security updates: [dependency report](deps.md).
 - **Azure auth:** OIDC, managed identity `sof1-website-uami-01`, federated credential for `refs/heads/main`, custom role limited to the Static Web App. No stored secrets.
-- **Previews:** the PR check is `test` from `pr.yml` (green only if the `ci.yml` gate is); no Azure access or `id-token` on pull requests. Previews: `preview.yml`, dispatch only from `main` ([DR-002](decisions/dr-002-previews.md), [runbook](runbook-preview.md)); the AZURE_* values are repo variables shared with `deploy.yml`.
+- **Previews:** the PR check is `test` from `pr.yml` (green only if the `ci.yml` gate is); no Azure access or `id-token` on pull requests. No preview workflow ([DR-002](decisions/dr-002-previews.md), deprecated); the AZURE_* values are repo variables used by `deploy.yml`.
 - **Releases:** tags on `main`; `v1.0.0` marks the old React site.
 - **Worktrees:** one per stream under `../website-wt/<stream>` on branch `wt/<stream>`, cut from `main`. Give each its own container and ports so runs never collide:
 
